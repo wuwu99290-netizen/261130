@@ -249,8 +249,45 @@
 
         <!-- Canvas Stage -->
         <div class="relative bg-slate-900 border border-slate-800 rounded-xl p-2 sm:p-3 shadow-xl flex flex-col items-center justify-center overflow-hidden">
-          <div id="canvas-wrapper" class="relative w-full flex items-center justify-center min-h-[240px] sm:min-h-[360px] max-h-[54vh] sm:max-h-[68vh]">
-            <canvas id="game-canvas" class="rounded-lg shadow-inner bg-slate-100"></canvas>
+          <div id="canvas-wrapper" class="relative w-full flex items-center justify-center min-h-[240px] sm:min-h-[360px] max-h-[62vh] sm:max-h-[72vh]">
+            <div id="canvas-stage" class="relative inline-block">
+              <canvas id="game-canvas" class="rounded-lg shadow-inner bg-slate-100"></canvas>
+
+              <!-- Translucent On-Canvas Gamepad (Directly over lower-left & lower-right corners of the maze) -->
+              <div id="touch-controls" class="hidden absolute left-0 right-0 z-30 pointer-events-none px-3 sm:px-5 flex items-end justify-between select-none" style="bottom: 14px;">
+                <!-- Left Corner: Translucent Virtual Joystick / D-Pad -->
+                <div class="pointer-events-auto flex flex-col items-start gap-1.5">
+                  <div class="flex items-center gap-1 bg-slate-900/65 backdrop-blur-sm border border-slate-500/40 rounded-full px-2 py-0.5 shadow">
+                    <button id="btn-touch-mode" class="text-[10px] font-semibold text-sky-200 hover:text-white px-1">
+                      🕹️ 摇杆 (切按键)
+                    </button>
+                    <span class="text-slate-500 text-[10px]">|</span>
+                    <button id="btn-pad-up" title="上移手柄" class="text-[11px] text-slate-200 hover:text-sky-300 px-1 font-bold">⬆</button>
+                    <button id="btn-pad-down" title="下移手柄" class="text-[11px] text-slate-200 hover:text-sky-300 px-1 font-bold">⬇</button>
+                  </div>
+                  <div id="joystick-zone" class="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-slate-900/35 backdrop-blur-[2px] border-2 border-sky-400/60 flex items-center justify-center shadow-lg">
+                    <div class="w-11 h-11 rounded-full border border-sky-300/35 pointer-events-none"></div>
+                    <div id="joystick-knob" class="absolute w-12 h-12 rounded-full bg-sky-500/75 border-2 border-white/85 shadow-lg pointer-events-none" style="transform: translate(0px, 0px);"></div>
+                  </div>
+                  <div id="dpad-zone" class="hidden grid grid-cols-3 gap-1.5 w-32 sm:w-36 p-1.5 rounded-2xl bg-slate-900/45 backdrop-blur-[2px] border border-slate-500/50 shadow-lg">
+                    <div></div>
+                    <button data-key="up" class="touch-btn h-10 sm:h-11 rounded-lg bg-slate-800/75 border border-slate-400/50 text-white font-bold text-base">▲</button>
+                    <div></div>
+                    <button data-key="left" class="touch-btn h-10 sm:h-11 rounded-lg bg-slate-800/75 border border-slate-400/50 text-white font-bold text-base">◀</button>
+                    <button data-key="down" class="touch-btn h-10 sm:h-11 rounded-lg bg-slate-800/75 border border-slate-400/50 text-white font-bold text-base">▼</button>
+                    <button data-key="right" class="touch-btn h-10 sm:h-11 rounded-lg bg-slate-800/75 border border-slate-400/50 text-white font-bold text-base">▶</button>
+                  </div>
+                </div>
+
+                <!-- Right Corner: Translucent Fire Button -->
+                <div class="pointer-events-auto flex flex-col items-end gap-1.5">
+                  <span id="touch-target-label" class="px-2 py-0.5 rounded-full bg-slate-900/60 backdrop-blur-sm border border-slate-500/40 text-[10px] font-semibold text-slate-200">平板/触屏 · 玩家 1</span>
+                  <button data-key="shoot" class="touch-btn w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-rose-600/65 backdrop-blur-[2px] border-2 border-rose-200/85 text-white font-extrabold text-base shadow-lg shadow-rose-600/30 shrink-0">
+                    开火
+                  </button>
+                </div>
+              </div>
+            </div>
 
             <!-- Round Over / Winner Overlay -->
             <div id="round-banner" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center">
@@ -314,40 +351,7 @@
             </div>
           </div>
 
-          <!-- Floating Ergonomic Tablet / Mobile Gamepad Overlay (Positioned at comfortable thumb height) -->
-          <div id="touch-controls" class="hidden fixed left-0 right-0 z-40 pointer-events-none px-4 sm:px-8 flex items-end justify-between select-none" style="bottom: 18%;">
-            <!-- Left Thumb: Joystick or D-Pad + Quick Mode/Height Bar -->
-            <div class="pointer-events-auto flex flex-col items-center gap-2">
-              <div class="flex items-center gap-1 bg-slate-900/80 backdrop-blur-md border border-slate-700/80 rounded-full px-2 py-1 shadow-lg">
-                <button id="btn-touch-mode" class="text-[11px] font-semibold text-sky-300 hover:text-white px-1.5">
-                  🕹️ 摇杆 (切按键)
-                </button>
-                <span class="text-slate-600">|</span>
-                <button id="btn-pad-up" title="上移手柄" class="text-xs text-slate-200 hover:text-sky-300 px-1 font-bold">⬆</button>
-                <button id="btn-pad-down" title="下移手柄" class="text-xs text-slate-200 hover:text-sky-300 px-1 font-bold">⬇</button>
-              </div>
-              <div id="joystick-zone" class="relative w-36 h-36 sm:w-40 sm:h-40 rounded-full bg-slate-900/60 backdrop-blur-sm border-2 border-sky-400/50 flex items-center justify-center shadow-2xl">
-                <div class="w-14 h-14 rounded-full border border-sky-300/30 pointer-events-none"></div>
-                <div id="joystick-knob" class="absolute w-14 h-14 rounded-full bg-gradient-to-br from-sky-400 to-blue-600 border-2 border-white/80 shadow-xl pointer-events-none" style="transform: translate(0px, 0px);"></div>
-              </div>
-              <div id="dpad-zone" class="hidden grid grid-cols-3 gap-2 w-40 sm:w-44 p-2 rounded-2xl bg-slate-900/65 backdrop-blur-sm border border-slate-700/80 shadow-2xl">
-                <div></div>
-                <button data-key="up" class="touch-btn h-12 rounded-xl bg-slate-800/90 border border-slate-600 text-white font-bold text-lg">▲</button>
-                <div></div>
-                <button data-key="left" class="touch-btn h-12 rounded-xl bg-slate-800/90 border border-slate-600 text-white font-bold text-lg">◀</button>
-                <button data-key="down" class="touch-btn h-12 rounded-xl bg-slate-800/90 border border-slate-600 text-white font-bold text-lg">▼</button>
-                <button data-key="right" class="touch-btn h-12 rounded-xl bg-slate-800/90 border border-slate-600 text-white font-bold text-lg">▶</button>
-              </div>
-            </div>
 
-            <!-- Right Thumb: Large Ergonomic Fire Button -->
-            <div class="pointer-events-auto flex flex-col items-center gap-2">
-              <span id="touch-target-label" class="px-2.5 py-0.5 rounded-full bg-slate-900/75 backdrop-blur-sm border border-slate-700/70 text-[11px] font-semibold text-slate-200 shadow">平板操控 · 玩家 1</span>
-              <button data-key="shoot" class="touch-btn w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-rose-500/90 to-rose-700/90 backdrop-blur-sm border-2 border-rose-200/90 text-white font-extrabold text-lg shadow-2xl shadow-rose-600/40 shrink-0">
-                开火
-              </button>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -2911,29 +2915,29 @@ return {
 
   const joyZone = document.getElementById('joystick-zone');
   const joyKnob = document.getElementById('joystick-knob');
-  const JOY_MAX_R = 48;
+  const JOY_MAX_R = 38;
 
-  // Adjustable vertical position for tablet comfort (bottom % from 6% to 48%)
-  const PAD_POS_KEY = 'tank_trouble_pad_bottom_v1';
-  let padBottomPct = 18;
+  // Adjustable vertical offset inside the maze canvas (default 14px from maze bottom)
+  const PAD_POS_KEY = 'tank_trouble_pad_bottom_px_v2';
+  let padBottomPx = 14;
   try {
-    const savedPct = Number(localStorage.getItem(PAD_POS_KEY));
-    if (savedPct >= 6 && savedPct <= 48) padBottomPct = savedPct;
+    const savedPx = Number(localStorage.getItem(PAD_POS_KEY));
+    if (savedPx >= 4 && savedPx <= 200) padBottomPx = savedPx;
   } catch (_) {}
   function applyPadHeight() {
-    document.getElementById('touch-controls').style.bottom = padBottomPct + '%';
-    try { localStorage.setItem(PAD_POS_KEY, String(padBottomPct)); } catch (_) {}
+    document.getElementById('touch-controls').style.bottom = padBottomPx + 'px';
+    try { localStorage.setItem(PAD_POS_KEY, String(padBottomPx)); } catch (_) {}
   }
   applyPadHeight();
   document.getElementById('btn-pad-up').addEventListener('click', () => {
-    padBottomPct = Math.min(48, padBottomPct + 6);
+    padBottomPx = Math.min(200, padBottomPx + 20);
     applyPadHeight();
-    showToast(`手柄已上移（距底 ${padBottomPct}%）`);
+    showToast(`手柄已上移（距迷宫底边 ${padBottomPx}px）`);
   });
   document.getElementById('btn-pad-down').addEventListener('click', () => {
-    padBottomPct = Math.max(6, padBottomPct - 6);
+    padBottomPx = Math.max(4, padBottomPx - 20);
     applyPadHeight();
-    showToast(`手柄已下移（距底 ${padBottomPct}%）`);
+    showToast(`手柄已下移（距迷宫底边 ${padBottomPx}px）`);
   });
   function updateJoystickFromEvent(e) {
     const rect = joyZone.getBoundingClientRect();
