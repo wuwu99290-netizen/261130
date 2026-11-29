@@ -655,191 +655,672 @@
    * ========================================================================= */
   const BUILTIN_AIS = [
     {
-      id: 'builtin_apex',
-      name: '👑 终极霸主 (默认最强 AI)',
+      id: 'builtin_refract',
+      name: '💎 折光 (迷宫竞技场 AI)',
       builtin: true,
-      code: `// 👑 终极霸主 (Apex AI) — 真正模拟反弹弹道躲避 + 提前量预判 + 墙壁反弹绝杀 + 道具战术
-const { me, enemies, bullets, mines, powerups, memory } = state;
+      code: `// 折光 · 迷宮競技場 AI
+const { me, enemies, bullets, mines, powerups, map, memory, time, dt } = state;
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const cell = (x, y) => clamp(Math.floor(y / map.cellSize), 0, map.rows - 1) * map.cols
+  + clamp(Math.floor(x / map.cellSize), 0, map.cols - 1);
 
-// 动态涂装：有护盾变青金，锁定目标变紫红，平常为暗夜曜金
-if (me.shield > 0) api.setColor('#06b6d4');
-else if (me.powerup === 'laser' || me.powerup === 'homing') api.setColor('#db2777');
-else api.setColor('#7c3aed');
-
-if (enemies.length === 0) return { forward: 0, turn: 0, shoot: false };
-
-// 1. 弹道级生存躲避：模拟所有潜在致命子弹未来 0.65 秒的反弹路径
-let urgentThreats = [];
-for (const b of bullets) {
-  if (b.isMine && b.age < 0.34) continue;
-  const quickDist = api.dist(me.x, me.y, b.x, b.y);
-  if (quickDist > 230 && b.kind !== 'homing') continue;
-  const pts = api.predictBullet(b, 0.65);
-  let minD = Infinity;
-  let closestPt = null;
-  for (const pt of pts) {
-    const d = api.dist(me.x, me.y, pt.x, pt.y);
-    if (d < minD) { minD = d; closestPt = pt; }
+if (!memory.nearWalls) {
+  memory.nearWalls = Array.from({ length: map.rows * map.cols }, () => []);
+  for (const w of state.walls) {
+    const left = clamp(Math.floor((w.x1 - 20) / map.cellSize), 0, map.cols - 1);
+    const right = clamp(Math.floor((w.x2 + 20) / map.cellSize), 0, map.cols - 1);
+    const top = clamp(Math.floor((w.y1 - 20) / map.cellSize), 0, map.rows - 1);
+    const bottom = clamp(Math.floor((w.y2 + 20) / map.cellSize), 0, map.rows - 1);
+    for (let row = top; row <= bottom; row++) {
+      for (let col = left; col <= right; col++) memory.nearWalls[row * map.cols + col].push(w);
+    }
   }
-  if (minD < 34) {
-    urgentThreats.push({ b, pts, minD, closestPt });
-    api.drawCircle(b.x, b.y, 12, '#ef4444');
+}
+function pushFromWall(p, radius, bounce) {
+  const nearby = memory.nearWalls[cell(p.x, p.y)];
+  for (const w of nearby) {
+    const x = clamp(p.x, w.x1, w.x2), y = clamp(p.y, w.y1, w.y2);
+    const dx = p.x - x, dy = p.y - y, squared = dx * dx + dy * dy;
+    if (squared >= radius * radius) continue;
+    if (bounce) {
+      if (Math.abs(dx) > Math.abs(dy)) {
+        const sign = dx >= 0 ? 1 : -1;
+        p.vx = sign * Math.abs(p.vx); p.x = x + sign * (radius + 0.2);
+      } else {
+        const sign = dy >= 0 ? 1 : -1;
+        p.vy = sign * Math.abs(p.vy); p.y = y + sign * (radius + 0.2);
+      }
+      break;
+    }
+    const depth = radius / Math.sqrt(squared || 1) - 1;
+    p.x += dx * depth; p.y += dy * depth;
   }
 }
 
-// 加上已激活的地雷威胁
-for (const m of mines) {
-  if (!m.armed) continue;
-  if (api.dist(me.x, me.y, m.x, m.y) < 55) {
-    urgentThreats.push({ b: { x: m.x, y: m.y }, pts: [{ x: m.x, y: m.y }], minD: 20 });
+const speed = { shotgun: 289, frag: 248, gatling: 316, homing: 226 }[me.powerup] || 275;
+const laser = me.powerup === 'laser';
+const ready = me.ammo > 0 || Boolean(me.powerup);
+const range = laser ? 975 : 680;
+
+function trace(angle, list) {
+  let dx = Math.cos(angle), dy = Math.sin(angle);
+  const start = me.radius + (laser ? 4 : 8);
+  let x = me.x + dx * start, y = me.y + dy * start;
+  let length = 0, best = null, selfRisk = false;
+  for (let bounce = 0; bounce < (laser ? 4 : 3) && length < range; bounce++) {
+    const hit = api.raycast(x, y, Math.atan2(dy, dx), range - length);
+    const normal = Math.abs(hit.nx ? dx : dy);
+    const gap = hit.hit && !laser ? 7 / Math.max(0.08, normal) : 0;
+    const span = Math.max(0, hit.dist - gap);
+    if (bounce > 0 && (laser || !best || best.flight > 0.45)) {
+      const along = clamp((me.x - x) * dx + (me.y - y) * dy, 0, span);
+      if (Math.hypot(x + along * dx - me.x, y + along * dy - me.y) < 19
+          && (laser || length + along < 170)) selfRisk = true;
+    }
+    for (const e of list) {
+      const flight = laser ? 0 : clamp((length + Math.max(0, (e.x - x) * dx + (e.y - y) * dy)) / speed, 0, 0.8);
+      const predicted = forecasts[e.id][Math.min(16, Math.round(flight / 0.05))];
+      const tx = predicted.x, ty = predicted.y;
+      const along = clamp((tx - x) * dx + (ty - y) * dy, 0, span);
+      const miss = Math.hypot(x + dx * along - tx, y + dy * along - ty);
+      if (miss > (laser ? 16 : 13.5)) continue;
+      const score = miss * 1.2 + (length + along) * (laser ? 0.022 : 0.12)
+        + bounce * (laser ? 2 : 9) + Math.abs(api.angleDiff(angle)) * 25 - (e.shield ? 0 : 4);
+      if (!best || score < best.score) best = { angle, score, bounce, flight: (length + along) / speed, id: e.id };
+    }
+    if (!hit.hit || span < 1) break;
+    x += dx * span + hit.nx * (laser ? 1.5 : 0.3);
+    y += dy * span + hit.ny * (laser ? 1.5 : 0.3);
+    length += span;
+    if (hit.nx) dx = -dx;
+    else dy = -dy;
   }
+  return selfRisk ? null : best;
 }
 
-if (urgentThreats.length > 0) {
-  // 评估 6 种机动动作，选出离所有危险弹道最远且不撞墙的方案
-  const candidates = [
-    { f: 1, t: 0 }, { f: -1, t: 0 },
-    { f: 1, t: 1 }, { f: 1, t: -1 },
-    { f: -1, t: 1 }, { f: -1, t: -1 }
-  ];
-  let bestCand = candidates[0];
-  let bestScore = -Infinity;
-  for (const c of candidates) {
-    const simAng = me.angle + c.t * 0.55;
-    const spd = c.f >= 0 ? 148 : 105;
-    const sx = me.x + Math.cos(simAng) * c.f * spd * 0.24;
-    const sy = me.y + Math.sin(simAng) * c.f * spd * 0.24;
-    const wallHit = api.raycast(me.x, me.y, Math.atan2(sy - me.y, sx - me.x), 38);
-    let score = (wallHit.hit && wallHit.dist < 30) ? -200 : 0;
-    let worstD = Infinity;
-    for (const th of urgentThreats) {
-      for (const pt of th.pts) {
-        const d = api.dist(sx, sy, pt.x, pt.y);
-        if (d < worstD) worstD = d;
+const forecasts = {};
+for (const e of enemies) {
+  const p = { x: e.x, y: e.y };
+  const trail = [{...p}];
+  for (let k = 1; k <= 16; k++) {
+    const scale = k < 8 ? 1 : 0.5;
+    p.x += e.vx * 0.05 * scale; p.y += e.vy * 0.05 * scale;
+    pushFromWall(p, me.radius + 3.5, false);
+    trail.push({...p});
+  }
+  forecasts[e.id] = trail;
+}
+let target = null, rank = Infinity;
+for (const e of enemies) {
+  const cost = dist(me, e) + (api.hasLineOfSight(me.x, me.y, e.x, e.y) ? 0 : 100) + (e.shield ? 30 : 0);
+  if (cost < rank) { rank = cost; target = e; }
+}
+let goal = target, aim = null;
+if (target && ready && me.powerup !== 'mine') {
+  const tryAngle = angle => {
+    const shot = trace(angle, enemies);
+    if (shot && (!aim || shot.score < aim.score)) aim = shot;
+  };
+  tryAngle(me.angle);
+  for (const e of enemies) {
+    const lead = laser ? 0 : clamp((dist(me, e) - 22) / speed, 0, 0.8);
+    const p = forecasts[e.id][Math.min(16, Math.round(lead / 0.05))];
+    tryAngle(api.angleTo(p.x, p.y));
+    if (lead > 0) tryAngle(api.angleTo(e.x, e.y));
+  }
+  if (memory.angle !== undefined) tryAngle(memory.angle);
+  if ((!aim || aim.bounce > 0) && time >= (memory.nextScan || 0)) {
+    const n = laser ? 104 : 70;
+    const offset = (memory.phase || 0) * Math.PI * 2 / n;
+    for (let i = 0; i < n; i++) tryAngle(i * Math.PI * 2 / n + offset);
+    memory.phase = ((memory.phase || 0) + 0.382) % 1;
+    memory.nextScan = time + (laser ? 0.15 : 0.21);
+  }
+  if (aim) memory.angle = aim.angle;
+}
+if (target) {
+  let bestCost = Math.min(285, dist(me, target) * 0.88);
+  for (const p of powerups) {
+    if (p.type === 'shield' ? me.shield : me.powerup) continue;
+    const cost = dist(me, p) * (p.type === 'shield' || p.type === 'laser' ? 0.55 : 0.9);
+    if (cost < bestCost) { goal = p; bestCost = cost; }
+  }
+}
+let forward = 0, turn = 0, heading = me.angle;
+if (aim) {
+  const gap = dist(me, target);
+  if (gap < 150 && api.raycast(me.x, me.y, me.angle + Math.PI, 65).dist > 31) {
+    forward = -clamp((160 - gap) / 72, 0, 1) * Math.max(0, Math.cos(api.angleDiff(api.angleTo(target.x, target.y))));
+  }
+  heading = aim.angle;
+  turn = clamp(api.angleDiff(heading) / Math.max(0.045, 3.6 * dt), -1, 1);
+} else if (goal) {
+  const path = api.findPath(goal.x, goal.y);
+  let waypoint = path[0] || goal;
+  const offset = api.angleTo(waypoint.x, waypoint.y) + Math.PI / 2;
+  const ox = Math.cos(offset) * 18, oy = Math.sin(offset) * 18;
+  if (![1, -1].every(s => api.hasLineOfSight(me.x + s * ox, me.y + s * oy, waypoint.x + s * ox, waypoint.y + s * oy))) {
+    const cx = (Math.floor(me.x / map.cellSize) + 0.5) * map.cellSize;
+    const cy = (Math.floor(me.y / map.cellSize) + 0.5) * map.cellSize;
+    if (Math.abs(waypoint.x - cx) > Math.abs(waypoint.y - cy)) waypoint = { x: (cx + waypoint.x) / 2, y: cy };
+    else waypoint = { x: cx, y: (cy + waypoint.y) / 2 };
+  }
+  heading = api.angleTo(waypoint.x, waypoint.y);
+  const diff = api.angleDiff(heading);
+  turn = clamp(diff * 3.5, -1, 1);
+  forward = clamp(Math.cos(diff) * 1.2, 0, 1);
+}
+
+if (time > (memory.lastEngagement || 0) + 6 && time >= (memory.probeAgain || 0)) {
+  memory.patrolUntil = time + 4;
+  memory.probeAgain = time + 7;
+}
+if (goal === target && target && !aim && time >= (memory.patrolUntil || 0)) {
+  const d = dist(me, target);
+  if (d < 900 && !me.shield) {
+    const path = api.findPath(target.x, target.y);
+    if (path.length > 1 && path.length <= 20) {
+      const waypoint = path[0];
+      turn = clamp(api.angleDiff(api.angleTo(waypoint.x, waypoint.y)) * 4, -1, 1);
+      forward = 0;
+    }
+  }
+}
+const frameTime = clamp(dt, 0.012, 0.05);
+const step = frameTime * Math.max(1, Math.round(0.05 / frameTime));
+const steps = Math.ceil(0.9 / step);
+const threats = [];
+const incoming = bullets.slice();
+for (const e of enemies) {
+  const rangeToMe = dist(me, e);
+  if (rangeToMe > 250 || e.powerup === 'mine') continue;
+  const toward = Math.atan2(me.y - e.y, me.x - e.x);
+  const error = Math.atan2(Math.sin(toward - e.angle), Math.cos(toward - e.angle));
+  if (Math.abs(error) > 0.9 || !api.hasLineOfSight(me.x, me.y, e.x, e.y)) continue;
+  const newest = bullets.filter(b => b.ownerId === e.id).reduce((age, b) => Math.min(age, b.age), 1);
+  const delay = Math.max(Math.abs(error) / 3.6, (e.powerup === 'gatling' ? 0.08 : 0.24) - newest);
+  const v = e.powerup === 'laser' ? 950 : 275;
+  const launch = Math.abs(error) < 0.055 ? e.angle : toward;
+  incoming.push({ x: e.x + Math.cos(launch) * 22.5, y: e.y + Math.sin(launch) * 22.5,
+    vx: Math.cos(launch) * v, vy: Math.sin(launch) * v, age: 0, timeLeft: 0.75, delay, kind: 'forecast' });
+}
+for (const b of incoming) {
+  const v = Math.hypot(b.vx, b.vy);
+  if (dist(me, b) > (v + 148) * step * steps + 30) continue;
+  const p = { x: b.x, y: b.y, vx: b.vx, vy: b.vy };
+  const radius = { frag: 5.5, homing: 4.5, pellet: 3, shrapnel: 2.8 }[b.kind] || 3.5;
+  const ticks = Math.max(1, Math.round(step / Math.max(0.012, dt)));
+  const sub = ticks * Math.ceil(v * step / ticks / 3);
+  const points = [];
+  let relevant = false;
+  for (let k = 0; k < steps; k++) {
+    const t = step * (k + 1);
+    if (t < (b.delay || 0)) { points.push(null); continue; }
+    if (t > b.timeLeft + step * 0.5) break;
+    if (b.kind === 'homing' && !b.isMine && b.age + t > 0.35 && api.hasLineOfSight(p.x, p.y, me.x, me.y)) {
+      const a = Math.atan2(p.vy, p.vx), dest = Math.atan2(me.y - p.y, me.x - p.x);
+      const steer = clamp(Math.atan2(Math.sin(dest - a), Math.cos(dest - a)), -5.5 * step, 5.5 * step);
+      p.vx = Math.cos(a + steer) * v; p.vy = Math.sin(a + steer) * v;
+    }
+    for (let j = 0; j < sub; j++) {
+      p.x += p.vx * step / sub; p.y += p.vy * step / sub;
+      pushFromWall(p, radius + 3.5, true);
+    }
+    const active = !b.isMine || b.age + t >= 0.22;
+    points.push(active ? { x: p.x, y: p.y, weight: b.delay === undefined ? 1 : 0.40 } : null);
+    if (active && dist(me, p) < 41 + 148 * t) relevant = true;
+  }
+  if (relevant) threats.push(points);
+}
+const nearbyMines = mines.filter(m => dist(me, m) < 145);
+function advance(frame, f, t, from, to, limit) {
+  const speed = f * (f < 0 ? 105 : 148);
+  for (let k = from; k < to; k++) {
+    frame.angle += t * 3.6 * step;
+    frame.x += Math.cos(frame.angle) * speed * step;
+    frame.y += Math.sin(frame.angle) * speed * step;
+    pushFromWall(frame, me.radius + 3.5, false);
+    let danger = 0;
+    for (const points of threats) {
+      const q = points[k];
+      if (!q) continue;
+      const clearance = dist(frame, q) - 19;
+      danger = Math.max(danger, (Math.max(0, 14 - clearance) + Math.max(0, 3 - clearance) * 15) * q.weight);
+    }
+    for (const m of nearbyMines) {
+      if (m.armed || !m.isMine) danger = Math.max(danger, Math.max(0, 35 - dist(frame, m)) * 7);
+    }
+    const cost = danger / (1 + k * 0.065);
+    frame.peak = Math.max(frame.peak, cost);
+    frame.total += cost / steps;
+    if (frame.peak + frame.total >= limit) break;
+  }
+  return frame.peak + frame.total;
+}
+let evading = false;
+if (threats.length || nearbyMines.length) {
+  const start = { x: me.x, y: me.y, angle: me.angle, peak: 0, total: 0 };
+  const originalF = forward, originalT = turn;
+  let best = advance({ ...start }, forward, turn, 0, steps, Infinity);
+  if (best > 0.75) {
+    const actions = [[originalF, originalT], [1,0], [-1,0], [1,-1], [1,1], [-1,-1], [-1,1], [0,-1], [0,1], [0,0]];
+    const split = Math.max(3, Math.round(0.30 / step));
+    for (const [f, t] of actions) {
+      const bias = Math.abs(f - originalF) * 0.75 + Math.abs(t - originalT) * 0.35;
+      if (bias >= best) continue;
+      const mid = { ...start };
+      if (advance(mid, f, t, 0, split, best - bias) + bias >= best) continue;
+      for (const [f2, t2] of [[f,t], [f,0], [1,0], [-1,0], [0,0], [1,1], [1,-1]]) {
+        const cost = advance({ ...mid }, f2, t2, split, steps, best - bias) + bias;
+        if (cost < best) { best = cost; forward = f; turn = t; }
+        if (best <= bias + 0.001) break;
       }
     }
-    score += worstD;
-    if (score > bestScore) { bestScore = score; bestCand = c; }
+    evading = forward !== originalF || turn !== originalT;
   }
-  return { forward: bestCand.f, turn: bestCand.t, shoot: false };
+}
+if (!evading && time < (memory.mineExit || 0)) { forward = memory.mineDrive; turn = 0; }
+const nextAngle = me.angle + turn * 3.6 * dt;
+let shoot = false;
+if (target && ready && me.cooldown <= 0) {
+  const front = api.raycast(me.x, me.y, nextAngle, 42);
+  if (me.powerup === 'mine') {
+    const away = (me.x - target.x) * Math.cos(nextAngle) + (me.y - target.y) * Math.sin(nextAngle);
+    const exit = api.raycast(me.x, me.y, nextAngle + (forward < 0 ? Math.PI : 0), 72);
+    shoot = dist(me, target) < 155 && Math.abs(forward) > 0.65 && forward * away > 0 && exit.dist > 63;
+    if (shoot) { memory.mineExit = time + 0.5; memory.mineDrive = forward; }
+  } else if (front.dist > me.radius + 14) {
+    shoot = Boolean(trace(nextAngle, enemies));
+    if (!shoot && me.powerup === 'homing' && !evading && forward > 0.8 && front.dist > 40) shoot = true;
+  }
+}
+if (shoot) memory.lastEngagement = time;
+const color = evading ? '#06b6d4' : (aim && aim.bounce ? '#e879f9' : '#4338ca');
+if (evading) api.drawCircle(me.x, me.y, 23, color);
+return { forward, turn, shoot, color };`
+    },
+    {
+      id: 'builtin_apex',
+      name: '👑 终极霸主 v2 (全能博弈 AI)',
+      builtin: true,
+      code: `// 👑 终极霸主 v2 (Apex v2) — 精调多折折射瞄准 + 1.0s 两段式 MPC 弹道推演 + 反蹲角破局 + 宽体丝滑寻路
+const { me, enemies, bullets, mines, powerups, map, memory, time, dt } = state;
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const cellIdx = (x, y) => clamp(Math.floor(y / map.cellSize), 0, map.rows - 1) * map.cols
+  + clamp(Math.floor(x / map.cellSize), 0, map.cols - 1);
+
+// 1. 局部墙体空间网格索引（加速 10 倍以上）
+if (!memory.nearWalls) {
+  memory.nearWalls = Array.from({ length: map.rows * map.cols }, () => []);
+  for (const w of state.walls) {
+    const l = clamp(Math.floor((w.x1 - 22) / map.cellSize), 0, map.cols - 1);
+    const r = clamp(Math.floor((w.x2 + 22) / map.cellSize), 0, map.cols - 1);
+    const t = clamp(Math.floor((w.y1 - 22) / map.cellSize), 0, map.rows - 1);
+    const b = clamp(Math.floor((w.y2 + 22) / map.cellSize), 0, map.rows - 1);
+    for (let row = t; row <= b; row++) {
+      for (let col = l; col <= r; col++) memory.nearWalls[row * map.cols + col].push(w);
+    }
+  }
 }
 
-// 2. 选择最近敌人并计算移动提前量
-let target = enemies[0];
-let minDist = Infinity;
+function resolveWall(p, rad, bounce) {
+  const list = memory.nearWalls[cellIdx(p.x, p.y)];
+  for (let i = 0; i < list.length; i++) {
+    const w = list[i];
+    const cx = clamp(p.x, w.x1, w.x2), cy = clamp(p.y, w.y1, w.y2);
+    const dx = p.x - cx, dy = p.y - cy, d2 = dx * dx + dy * dy;
+    if (d2 >= rad * rad) continue;
+    if (bounce) {
+      if (Math.abs(dx) > Math.abs(dy)) {
+        const s = dx >= 0 ? 1 : -1;
+        p.vx = s * Math.abs(p.vx); p.x = cx + s * (rad + 0.2);
+      } else {
+        const s = dy >= 0 ? 1 : -1;
+        p.vy = s * Math.abs(p.vy); p.y = cy + s * (rad + 0.2);
+      }
+      break;
+    }
+    const d = Math.sqrt(d2) || 0.001;
+    const push = (rad - d) / d;
+    p.x += dx * push; p.y += dy * push;
+  }
+}
+
+function wideClear(x1, y1, x2, y2, halfW) {
+  const ang = Math.atan2(y2 - y1, x2 - x1) + Math.PI / 2;
+  const ox = Math.cos(ang) * halfW, oy = Math.sin(ang) * halfW;
+  return api.hasLineOfSight(x1, y1, x2, y2)
+    && api.hasLineOfSight(x1 + ox, y1 + oy, x2 + ox, y2 + oy)
+    && api.hasLineOfSight(x1 - ox, y1 - oy, x2 - ox, y2 - oy);
+}
+
+// 2. 敌方未来轨迹预判（带墙体阻挡修正，避免虚空提前量）
+const forecasts = {};
 for (const e of enemies) {
-  const d = api.dist(me.x, me.y, e.x, e.y);
-  if (d < minDist) { minDist = d; target = e; }
+  const p = { x: e.x, y: e.y };
+  const trail = [{ x: p.x, y: p.y }];
+  for (let k = 1; k <= 18; k++) {
+    const damp = k < 9 ? 1 : 0.55;
+    p.x += e.vx * 0.045 * damp; p.y += e.vy * 0.045 * damp;
+    resolveWall(p, me.radius + 3.5, false);
+    trail.push({ x: p.x, y: p.y });
+  }
+  forecasts[e.id] = trail;
 }
 
-const leadTime = me.powerup === 'laser' ? 0 : Math.min(0.42, minDist / 300);
-const predX = target.x + target.vx * leadTime;
-const predY = target.y + target.vy * leadTime;
+const isLaser = me.powerup === 'laser';
+const projSpeed = { shotgun: 289, frag: 248, gatling: 316, homing: 226 }[me.powerup] || 275;
+const maxRange = isLaser ? 975 : 740;
+const maxBounces = isLaser ? 4 : 3;
+const canFire = me.ammo > 0 || Boolean(me.powerup);
 
-// 如果持有追踪导弹或地雷，果断释放
-if (me.powerup === 'homing' && me.cooldown <= 0) {
-  const front = api.raycast(me.x, me.y, me.angle, 40);
-  if (!front.hit || front.dist > 34) {
-    return { forward: 0.3, turn: 0, shoot: true };
+// 3. 精确多折弹道追踪（含墙厚补偿 + 全程自伤检测）
+function evalShot(angle) {
+  let dx = Math.cos(angle), dy = Math.sin(angle);
+  const startR = me.radius + (isLaser ? 4 : 8);
+  let x = me.x + dx * startR, y = me.y + dy * startR;
+  let totalLen = 0, best = null, selfHit = false;
+
+  for (let b = 0; b < maxBounces && totalLen < maxRange; b++) {
+    const hit = api.raycast(x, y, Math.atan2(dy, dx), maxRange - totalLen);
+    const normProj = Math.abs(hit.nx ? dx : dy);
+    const gap = (hit.hit && !isLaser) ? 7 / Math.max(0.08, normProj) : 0;
+    const span = Math.max(0, hit.dist - gap);
+
+    if (b > 0 && (isLaser || !best || best.flight > 0.4)) {
+      const along = clamp((me.x - x) * dx + (me.y - y) * dy, 0, span);
+      if (Math.hypot(x + along * dx - me.x, y + along * dy - me.y) < 19.5
+          && (isLaser || totalLen + along < 190)) {
+        selfHit = true;
+      }
+    }
+
+    for (const e of enemies) {
+      const estT = isLaser ? 0 : clamp((totalLen + Math.max(0, (e.x - x) * dx + (e.y - y) * dy)) / projSpeed, 0, 0.81);
+      const pred = forecasts[e.id][Math.min(18, Math.round(estT / 0.045))];
+      const along = clamp((pred.x - x) * dx + (pred.y - y) * dy, 0, span);
+      const miss = Math.hypot(x + dx * along - pred.x, y + dy * along - pred.y);
+      const hitTol = isLaser ? 16 : (me.powerup === 'shotgun' ? 18 : 13.8);
+      if (miss > hitTol) continue;
+
+      const flight = isLaser ? 0 : (totalLen + along) / projSpeed;
+      const turnCost = Math.abs(api.angleDiff(angle)) * 22;
+      const score = miss * 1.35 + (totalLen + along) * (isLaser ? 0.02 : 0.105)
+        + b * (isLaser ? 1.8 : 7.5) + turnCost - (e.shield ? 0 : 4.5);
+      if (!best || score < best.score) {
+        best = { angle, score, bounce: b, flight, id: e.id, tx: pred.x, ty: pred.y };
+      }
+    }
+
+    if (!hit.hit || span < 1) break;
+    x += dx * span + hit.nx * (isLaser ? 1.5 : 0.3);
+    y += dy * span + hit.ny * (isLaser ? 1.5 : 0.3);
+    totalLen += span;
+    if (hit.nx) dx = -dx; else dy = -dy;
+  }
+  return selfHit ? null : best;
+}
+
+// 4. 目标挑选 + 多折扫描 + 局部 0.6° 精细收敛（能穿进窄走廊 2~3 折击杀）
+let target = null, bestRank = Infinity;
+for (const e of enemies) {
+  const los = api.hasLineOfSight(me.x, me.y, e.x, e.y);
+  const r = dist(me, e) + (los ? 0 : 85) + (e.shield ? 35 : 0);
+  if (r < bestRank) { bestRank = r; target = e; }
+}
+
+let aim = null;
+if (target && canFire && me.powerup !== 'mine') {
+  const test = (ang) => {
+    const s = evalShot(ang);
+    if (s && (!aim || s.score < aim.score)) aim = s;
+  };
+  test(me.angle);
+  if (memory.lockAngle !== undefined) {
+    test(memory.lockAngle);
+    test(memory.lockAngle + 0.025);
+    test(memory.lockAngle - 0.025);
+  }
+  for (const e of enemies) {
+    const leadT = isLaser ? 0 : clamp((dist(me, e) - 22) / projSpeed, 0, 0.81);
+    const pred = forecasts[e.id][Math.min(18, Math.round(leadT / 0.045))];
+    test(api.angleTo(pred.x, pred.y));
+    test(api.angleTo(e.x, e.y));
+    const rico = api.findRicochetShot(pred.x, pred.y);
+    if (rico) test(rico.angle);
+  }
+  if ((!aim || aim.bounce > 0) && time >= (memory.nextScan || 0)) {
+    const rays = isLaser ? 108 : 76;
+    const phase = (memory.scanPhase || 0) * (Math.PI * 2 / rays);
+    for (let i = 0; i < rays; i++) test(i * (Math.PI * 2 / rays) + phase);
+    memory.scanPhase = ((memory.scanPhase || 0) + 0.381966) % 1;
+    memory.nextScan = time + (isLaser ? 0.11 : 0.15);
+  }
+  // 局部微调收敛：在最佳候选角附近 ±3.5° 精扫，大幅提升多折命中率
+  if (aim) {
+    const baseA = aim.angle;
+    for (const delta of [-0.055, -0.028, -0.012, 0.012, 0.028, 0.055]) test(baseA + delta);
+    memory.lockAngle = aim.angle;
   }
 }
-if (me.powerup === 'mine' && me.cooldown <= 0 && minDist < 190) {
-  return { forward: 1, turn: 0, shoot: true };
-}
 
-// 3. 精准直射 / 1 次墙壁反弹绝杀（优先预判点，不行再打当前位置）
-let shot = api.findRicochetShot(predX, predY);
-if (!shot) shot = api.findRicochetShot(target.x, target.y);
-
-if (shot && me.cooldown <= 0 && (me.ammo > 0 || me.powerup)) {
-  const diff = api.angleDiff(shot.angle);
-  const col = shot.bounces === 0 ? '#10b981' : '#f59e0b';
-  if (shot.bounces === 1) {
-    api.drawLine(me.x, me.y, shot.hitWallX, shot.hitWallY, col);
-    api.drawLine(shot.hitWallX, shot.hitWallY, target.x, target.y, col);
-  } else {
-    api.drawLine(me.x, me.y, target.x, target.y, col);
-  }
-
-  // 防贴墙自杀检测
-  const muzzleWall = api.raycast(me.x, me.y, me.angle, 34);
-  const safeWall = !muzzleWall.hit || muzzleWall.dist > 28 || me.powerup === 'laser';
-  const aimTol = me.powerup === 'shotgun' ? 0.16 : 0.068;
-
-  if (Math.abs(diff) < aimTol && safeWall) {
-    return { forward: minDist < 95 ? -0.4 : 0, turn: diff * 4.5, shoot: true };
-  }
-  if (Math.abs(diff) < 1.05) {
-    return { forward: minDist < 105 ? -0.45 : 0.15, turn: Math.max(-1, Math.min(1, diff * 5)), shoot: false };
-  }
-}
-
-// 4. 智能道具抢夺 + 平滑切角迷宫寻路
-let goal = { x: target.x, y: target.y };
-if (powerups.length > 0 && !me.powerup) {
-  let bestP = null, bestPD = 280;
+// 5. 道具优先抢夺 + 宽体切角寻路 + 积极压制（不白白蹲死角）
+let goal = target;
+if (target && powerups.length > 0) {
+  let bestPScore = Math.min(340, dist(me, target) * 0.95);
   for (const p of powerups) {
-    const d = api.dist(me.x, me.y, p.x, p.y);
-    if (d < bestPD) { bestPD = d; bestP = p; }
+    if (p.type === 'shield' ? me.shield : me.powerup) continue;
+    const mult = (p.type === 'laser' || p.type === 'shield' || p.type === 'homing') ? 0.48 : 0.82;
+    const sc = dist(me, p) * mult;
+    if (sc < bestPScore) { bestPScore = sc; goal = p; }
   }
-  if (bestP) goal = bestP;
 }
 
-const path = api.findPath(goal.x, goal.y);
-// 切角优化：如果能直接看到第二个航点，直接朝它走更丝滑
-let wp = path[0] || goal;
-if (path.length >= 2 && api.hasLineOfSight(me.x, me.y, path[1].x, path[1].y)) {
-  wp = path[1];
+let forward = 0, turn = 0;
+if (aim) {
+  const d = dist(me, target);
+  if (d < 145 && api.raycast(me.x, me.y, me.angle + Math.PI, 60).dist > 30) {
+    forward = -clamp((155 - d) / 70, 0, 1) * Math.max(0, Math.cos(api.angleDiff(api.angleTo(target.x, target.y))));
+  } else if (d > 260 && aim.bounce > 0 && me.shield) {
+    forward = 0.5;
+  }
+  turn = clamp(api.angleDiff(aim.angle) / Math.max(0.042, 3.6 * dt), -1, 1);
+  api.drawLine(me.x, me.y, aim.tx, aim.ty, aim.bounce === 0 ? '#10b981' : '#f59e0b');
+} else if (goal) {
+  const path = api.findPath(goal.x, goal.y);
+  let wp = path[0] || goal;
+  if (path.length >= 2 && wideClear(me.x, me.y, path[1].x, path[1].y, 17)) {
+    wp = path[1];
+  } else if (!wideClear(me.x, me.y, wp.x, wp.y, 17)) {
+    const cx = (Math.floor(me.x / map.cellSize) + 0.5) * map.cellSize;
+    const cy = (Math.floor(me.y / map.cellSize) + 0.5) * map.cellSize;
+    wp = Math.abs(wp.x - cx) > Math.abs(wp.y - cy) ? { x: (cx + wp.x) * 0.5, y: cy } : { x: cx, y: (cy + wp.y) * 0.5 };
+  }
+  const diff = api.angleDiff(api.angleTo(wp.x, wp.y));
+  turn = clamp(diff * 3.8, -1, 1);
+  forward = Math.abs(diff) > 2.35 && api.raycast(me.x, me.y, me.angle + Math.PI, 45).dist > 30
+    ? -0.75 : clamp(Math.cos(diff) * 1.25, 0, 1);
+  api.drawLine(me.x, me.y, wp.x, wp.y, '#38bdf8');
 }
-api.drawLine(me.x, me.y, wp.x, wp.y, '#38bdf8');
 
-// 防卡墙检测
-if (memory.lastX !== undefined) {
-  const moved = api.dist(me.x, me.y, memory.lastX, memory.lastY);
-  memory.stuck = moved < 0.4 ? (memory.stuck || 0) + 1 : 0;
-}
-memory.lastX = me.x; memory.lastY = me.y;
-if (memory.stuck > 18) {
-  return { forward: -0.9, turn: 1, shoot: false };
+// 6. 1.0 秒两段式 MPC 弹道推演闪避（含反弹子弹 + 对手首发射击预测 + 破片弹爆裂预警 + 余波全速保命）
+const ft = clamp(dt, 0.012, 0.05);
+const step = ft * Math.max(1, Math.round(0.048 / ft));
+const steps = Math.ceil(0.98 / step);
+const threats = [];
+const simBullets = bullets.slice();
+
+for (const e of enemies) {
+  const d = dist(me, e);
+  if (d > 290 || e.powerup === 'mine') continue;
+  const toMe = Math.atan2(me.y - e.y, me.x - e.x);
+  const err = Math.atan2(Math.sin(toMe - e.angle), Math.cos(toMe - e.angle));
+  if (Math.abs(err) > 0.95 || !api.hasLineOfSight(me.x, me.y, e.x, e.y)) continue;
+  const newest = bullets.filter(b => b.ownerId === e.id).reduce((a, b) => Math.min(a, b.age), 1);
+  const delay = Math.max(Math.abs(err) / 3.6, (e.powerup === 'gatling' ? 0.08 : 0.24) - newest);
+  const v = e.powerup === 'laser' ? 950 : 275;
+  const ang = Math.abs(err) < 0.06 ? e.angle : toMe;
+  simBullets.push({
+    x: e.x + Math.cos(ang) * 22.5, y: e.y + Math.sin(ang) * 22.5,
+    vx: Math.cos(ang) * v, vy: Math.sin(ang) * v,
+    age: 0, timeLeft: 0.85, delay, kind: 'forecast'
+  });
 }
 
-const moveDiff = api.angleDiff(api.angleTo(wp.x, wp.y));
-return {
-  forward: Math.abs(moveDiff) < 0.72 ? 1 : (Math.abs(moveDiff) > 2.35 ? -0.75 : 0.25),
-  turn: Math.max(-1, Math.min(1, moveDiff * 3.8)),
-  shoot: false
-};`
+for (const b of simBullets) {
+  const v = Math.hypot(b.vx, b.vy);
+  if (dist(me, b) > (v + 150) * step * steps + 36) continue;
+  const p = { x: b.x, y: b.y, vx: b.vx, vy: b.vy };
+  const br = { frag: 5.5, homing: 4.5, pellet: 3, shrapnel: 2.8 }[b.kind] || 3.5;
+  const ticks = Math.max(1, Math.round(step / Math.max(0.012, dt)));
+  const sub = ticks * Math.ceil(v * step / ticks / 3);
+  const pts = [];
+  let relevant = false;
+  for (let k = 0; k < steps; k++) {
+    const t = step * (k + 1);
+    if (t < (b.delay || 0)) { pts.push(null); continue; }
+    if (t > b.timeLeft + step * 0.5) break;
+    if (b.kind === 'homing' && !b.isMine && b.age + t > 0.35 && api.hasLineOfSight(p.x, p.y, me.x, me.y)) {
+      const a = Math.atan2(p.vy, p.vx), dest = Math.atan2(me.y - p.y, me.x - p.x);
+      const st = clamp(Math.atan2(Math.sin(dest - a), Math.cos(dest - a)), -5.5 * step, 5.5 * step);
+      p.vx = Math.cos(a + st) * v; p.vy = Math.sin(a + st) * v;
+    }
+    for (let j = 0; j < sub; j++) {
+      p.x += p.vx * step / sub; p.y += p.vy * step / sub;
+      resolveWall(p, br + 3.5, true);
+    }
+    const active = !b.isMine || b.age + t >= 0.22;
+    const w = b.delay === undefined ? (b.kind === 'frag' ? 1.35 : 1) : 0.42;
+    pts.push(active ? { x: p.x, y: p.y, weight: w } : null);
+    if (active && dist(me, p) < 44 + 148 * t) relevant = true;
+  }
+  if (relevant) threats.push(pts);
+}
+
+const nearMines = mines.filter(m => dist(me, m) < 150);
+
+function rollout(fr, f, t, from, to, limit) {
+  const spd = f * (f < 0 ? 105 : 148);
+  for (let k = from; k < to; k++) {
+    fr.angle += t * 3.6 * step;
+    fr.x += Math.cos(fr.angle) * spd * step;
+    fr.y += Math.sin(fr.angle) * spd * step;
+    resolveWall(fr, me.radius + 3.5, false);
+    let danger = 0;
+    for (let ti = 0; ti < threats.length; ti++) {
+      const q = threats[ti][k];
+      if (!q) continue;
+      const clr = dist(fr, q) - 19.5;
+      if (clr < 16) danger = Math.max(danger, (Math.max(0, 16 - clr) + Math.max(0, 3.5 - clr) * 18) * q.weight);
+    }
+    for (let mi = 0; mi < nearMines.length; mi++) {
+      const m = nearMines[mi];
+      if (m.armed || !m.isMine) {
+        const md = dist(fr, m);
+        if (md < 38) danger = Math.max(danger, (38 - md) * 8);
+      }
+    }
+    const cost = danger / (1 + k * 0.06);
+    fr.peak = Math.max(fr.peak, cost);
+    fr.total += cost / steps;
+    if (fr.peak + fr.total >= limit) break;
+  }
+  return fr.peak + fr.total;
+}
+
+let evading = false;
+if (threats.length > 0 || nearMines.length > 0) {
+  const start = { x: me.x, y: me.y, angle: me.angle, peak: 0, total: 0 };
+  const origF = forward, origT = turn;
+  let bestCost = rollout({ ...start }, forward, turn, 0, steps, Infinity);
+  if (bestCost > 0.65) {
+    const acts = [[origF, origT], [1,0], [-1,0], [1,-1], [1,1], [-1,-1], [-1,1], [0,-1], [0,1], [0,0]];
+    const split = Math.max(3, Math.round(0.28 / step));
+    for (const [f, t] of acts) {
+      const bias = Math.abs(f - origF) * 0.65 + Math.abs(t - origT) * 0.3;
+      if (bias >= bestCost) continue;
+      const mid = { ...start };
+      if (rollout(mid, f, t, 0, split, bestCost - bias) + bias >= bestCost) continue;
+      for (const [f2, t2] of [[f,t], [f,0], [1,0], [-1,0], [0,0], [1,1], [1,-1]]) {
+        const c = rollout({ ...mid }, f2, t2, split, steps, bestCost - bias) + bias;
+        if (c < bestCost) { bestCost = c; forward = f; turn = t; }
+        if (bestCost <= bias + 0.001) break;
+      }
+    }
+    evading = forward !== origF || turn !== origT;
+  }
+}
+
+// 余波保命：敌人全灭后仍主动远离最近残余子弹
+if (enemies.length === 0 && !evading && bullets.length > 0) {
+  let nearB = null, nearD = 220;
+  for (const b of bullets) {
+    const d = dist(me, b);
+    if (d < nearD) { nearD = d; nearB = b; }
+  }
+  if (nearB) {
+    const diff = api.angleDiff(Math.atan2(me.y - nearB.y, me.x - nearB.x));
+    const frontW = api.raycast(me.x, me.y, me.angle, 34);
+    forward = (frontW.hit && frontW.dist < 28) ? -0.8 : (Math.abs(diff) < 1.1 ? 1 : -0.5);
+    turn = clamp(diff * 3.5, -1, 1);
+  }
+}
+
+if (!evading && time < (memory.mineExit || 0)) { forward = memory.mineDrive; turn = 0; }
+
+// 7. 最终开火校验（以本帧转向后的真实炮口角度校验，杜绝偏枪和贴墙自杀）
+const nextAng = me.angle + turn * 3.6 * dt;
+let shoot = false;
+if (target && canFire && me.cooldown <= 0) {
+  const front = api.raycast(me.x, me.y, nextAng, 42);
+  if (me.powerup === 'mine') {
+    const away = (me.x - target.x) * Math.cos(nextAng) + (me.y - target.y) * Math.sin(nextAng);
+    const exit = api.raycast(me.x, me.y, nextAng + (forward < 0 ? Math.PI : 0), 72);
+    shoot = dist(me, target) < 160 && Math.abs(forward) > 0.65 && forward * away > 0 && exit.dist > 62;
+    if (shoot) { memory.mineExit = time + 0.5; memory.mineDrive = forward; }
+  } else if (isLaser || front.dist > me.radius + 14) {
+    shoot = Boolean(evalShot(nextAng));
+    if (!shoot && me.powerup === 'homing' && !evading && front.dist > 38) shoot = true;
+  }
+}
+
+// 动态战甲涂装：闪避青金 / 激光&追踪洋红 / 多折锁定琥珀金 / 常态曜石紫
+const color = evading ? '#06b6d4' : (me.powerup === 'laser' || me.powerup === 'homing' ? '#ec4899' : (aim && aim.bounce > 0 ? '#f59e0b' : '#7c3aed'));
+if (evading) api.drawCircle(me.x, me.y, 22, color);
+return { forward, turn, shoot, color };`
     },
     {
       id: 'builtin_ricochet',
       name: '🎯 几何大师 (反弹预判)',
       builtin: true,
-      code: `// 几何大师：优先躲避致命子弹，会计算墙壁 1 次反弹射击！
+      code: `// 几何大师：优先躲避致命子弹（含余波残余子弹），会计算墙壁 1 次反弹射击！
 const { me, enemies, bullets, powerups } = state;
-if (enemies.length === 0) return { forward: 0, turn: 0, shoot: false };
 
 let dangerBullet = null;
-let minThreatDist = 115;
+let minThreatDist = 140;
 for (const b of bullets) {
-  if (b.isMine && b.age < 0.35) continue;
+  if (b.isMine && b.age < 0.32) continue;
   const dx = me.x - b.x, dy = me.y - b.y;
   const d = Math.hypot(dx, dy);
   if (d < minThreatDist && dx * b.vx + dy * b.vy > 0) {
     minThreatDist = d; dangerBullet = b;
   }
 }
-
-let target = enemies[0], bestDist = Infinity;
-for (const e of enemies) {
-  const d = api.dist(me.x, me.y, e.x, e.y);
-  if (d < bestDist) { bestDist = d; target = e; }
-}
-
 if (dangerBullet) {
   const dodgeAngle = Math.atan2(dangerBullet.vy, dangerBullet.vx) + Math.PI / 2;
   const diff = api.angleDiff(dodgeAngle);
   api.drawCircle(dangerBullet.x, dangerBullet.y, 14, '#ef4444');
   return { forward: Math.abs(diff) < 1.2 ? 1 : -1, turn: Math.max(-1, Math.min(1, diff * 3.5)), shoot: false };
+}
+
+if (enemies.length === 0) return { forward: 0, turn: 0, shoot: false };
+
+let target = enemies[0], bestDist = Infinity;
+for (const e of enemies) {
+  const d = api.dist(me.x, me.y, e.x, e.y);
+  if (d < bestDist) { bestDist = d; target = e; }
 }
 
 const shot = api.findRicochetShot(target.x, target.y);
@@ -894,13 +1375,12 @@ return { forward: Math.abs(diff) < 0.85 ? 1 : 0.15, turn: Math.max(-1, Math.min(
       id: 'builtin_tactician',
       name: '🛡️ 游击防卫者 (躲弹拉扯)',
       builtin: true,
-      code: `// 游击防卫者：高度重视安全，主动拉扯距离并抢夺护盾/激光
+      code: `// 游击防卫者：高度重视安全（余波阶段也会继续躲弹），主动拉扯距离并抢夺护盾/激光
 const { me, enemies, bullets, powerups } = state;
-if (enemies.length === 0) return { forward: 0, turn: 0, shoot: false };
 for (const b of bullets) {
   if (b.isMine && b.age < 0.3) continue;
   const d = api.dist(me.x, me.y, b.x, b.y);
-  if (d < 135 && (me.x - b.x) * b.vx + (me.y - b.y) * b.vy > 0) {
+  if (d < 145 && (me.x - b.x) * b.vx + (me.y - b.y) * b.vy > 0) {
     const away = Math.atan2(me.y - b.y, me.x - b.x);
     const perp = Math.atan2(b.vy, b.vx) + Math.PI / 2;
     const evade = (api.angleDiff(perp) > 0 ? perp : perp - Math.PI);
@@ -908,6 +1388,7 @@ for (const b of bullets) {
     return { forward: Math.abs(diff) < 1.3 ? 1 : -1, turn: Math.max(-1, Math.min(1, diff * 4)), shoot: false };
   }
 }
+if (enemies.length === 0) return { forward: 0, turn: 0, shoot: false };
 const target = enemies[0];
 const d = api.dist(me.x, me.y, target.x, target.y);
 if (api.hasLineOfSight(me.x, me.y, target.x, target.y)) {
