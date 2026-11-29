@@ -314,33 +314,39 @@
             </div>
           </div>
 
-          <!-- Touch / On-Screen Controls -->
-          <div id="touch-controls" class="hidden w-full mt-2.5 pt-2.5 border-t border-slate-800 flex items-center justify-between gap-3 px-2 sm:px-4 select-none">
-            <div class="flex items-center">
-              <div id="joystick-zone" class="relative w-32 h-32 rounded-full bg-slate-800/80 border-2 border-slate-700 flex items-center justify-center shadow-inner">
-                <div class="w-12 h-12 rounded-full border border-slate-600/50 pointer-events-none"></div>
-                <div id="joystick-knob" class="absolute w-12 h-12 rounded-full bg-gradient-to-br from-sky-400 to-sky-600 border-2 border-sky-200 shadow-lg pointer-events-none" style="transform: translate(0px, 0px);"></div>
+          <!-- Floating Ergonomic Tablet / Mobile Gamepad Overlay (Positioned at comfortable thumb height) -->
+          <div id="touch-controls" class="hidden fixed left-0 right-0 z-40 pointer-events-none px-4 sm:px-8 flex items-end justify-between select-none" style="bottom: 18%;">
+            <!-- Left Thumb: Joystick or D-Pad + Quick Mode/Height Bar -->
+            <div class="pointer-events-auto flex flex-col items-center gap-2">
+              <div class="flex items-center gap-1 bg-slate-900/80 backdrop-blur-md border border-slate-700/80 rounded-full px-2 py-1 shadow-lg">
+                <button id="btn-touch-mode" class="text-[11px] font-semibold text-sky-300 hover:text-white px-1.5">
+                  🕹️ 摇杆 (切按键)
+                </button>
+                <span class="text-slate-600">|</span>
+                <button id="btn-pad-up" title="上移手柄" class="text-xs text-slate-200 hover:text-sky-300 px-1 font-bold">⬆</button>
+                <button id="btn-pad-down" title="下移手柄" class="text-xs text-slate-200 hover:text-sky-300 px-1 font-bold">⬇</button>
               </div>
-              <div id="dpad-zone" class="hidden grid grid-cols-3 gap-1.5 w-36">
+              <div id="joystick-zone" class="relative w-36 h-36 sm:w-40 sm:h-40 rounded-full bg-slate-900/60 backdrop-blur-sm border-2 border-sky-400/50 flex items-center justify-center shadow-2xl">
+                <div class="w-14 h-14 rounded-full border border-sky-300/30 pointer-events-none"></div>
+                <div id="joystick-knob" class="absolute w-14 h-14 rounded-full bg-gradient-to-br from-sky-400 to-blue-600 border-2 border-white/80 shadow-xl pointer-events-none" style="transform: translate(0px, 0px);"></div>
+              </div>
+              <div id="dpad-zone" class="hidden grid grid-cols-3 gap-2 w-40 sm:w-44 p-2 rounded-2xl bg-slate-900/65 backdrop-blur-sm border border-slate-700/80 shadow-2xl">
                 <div></div>
-                <button data-key="up" class="touch-btn h-11 rounded-lg bg-slate-800 border border-slate-700 text-white font-bold text-base">▲</button>
+                <button data-key="up" class="touch-btn h-12 rounded-xl bg-slate-800/90 border border-slate-600 text-white font-bold text-lg">▲</button>
                 <div></div>
-                <button data-key="left" class="touch-btn h-11 rounded-lg bg-slate-800 border border-slate-700 text-white font-bold text-base">◀</button>
-                <button data-key="down" class="touch-btn h-11 rounded-lg bg-slate-800 border border-slate-700 text-white font-bold text-base">▼</button>
-                <button data-key="right" class="touch-btn h-11 rounded-lg bg-slate-800 border border-slate-700 text-white font-bold text-base">▶</button>
+                <button data-key="left" class="touch-btn h-12 rounded-xl bg-slate-800/90 border border-slate-600 text-white font-bold text-lg">◀</button>
+                <button data-key="down" class="touch-btn h-12 rounded-xl bg-slate-800/90 border border-slate-600 text-white font-bold text-lg">▼</button>
+                <button data-key="right" class="touch-btn h-12 rounded-xl bg-slate-800/90 border border-slate-600 text-white font-bold text-lg">▶</button>
               </div>
             </div>
 
-            <div class="flex flex-col items-center gap-1.5 text-center">
-              <span id="touch-target-label" class="text-[11px] font-semibold text-slate-300">手机操控 · 玩家 1</span>
-              <button id="btn-touch-mode" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-medium text-sky-300 transition">
-                🕹️ 摇杆模式 (切换按键)
+            <!-- Right Thumb: Large Ergonomic Fire Button -->
+            <div class="pointer-events-auto flex flex-col items-center gap-2">
+              <span id="touch-target-label" class="px-2.5 py-0.5 rounded-full bg-slate-900/75 backdrop-blur-sm border border-slate-700/70 text-[11px] font-semibold text-slate-200 shadow">平板操控 · 玩家 1</span>
+              <button data-key="shoot" class="touch-btn w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-rose-500/90 to-rose-700/90 backdrop-blur-sm border-2 border-rose-200/90 text-white font-extrabold text-lg shadow-2xl shadow-rose-600/40 shrink-0">
+                开火
               </button>
             </div>
-
-            <button data-key="shoot" class="touch-btn w-24 h-24 rounded-full bg-gradient-to-br from-rose-500 to-rose-700 border-2 border-rose-300 text-white font-extrabold text-base shadow-xl shadow-rose-600/30 shrink-0">
-              开火
-            </button>
           </div>
         </div>
       </section>
@@ -2338,6 +2344,7 @@ return {
       mainGrid.className = 'hidden';
       if (currentView === 'lobby') { state.paused = true; renderLobbySlotsUI(); }
       if (currentView === 'map') { state.paused = true; setTimeout(renderMapEditor, 20); }
+      updateTouchControlsVisibility();
       return;
     }
 
@@ -2355,6 +2362,7 @@ return {
       panelArena.className = 'hidden flex-col gap-2.5 min-w-0';
       panelStudio.className = 'flex flex-col gap-3 min-w-0';
     }
+    updateTouchControlsVisibility();
     setTimeout(resizeCanvas, 30);
   }
 
@@ -2478,10 +2486,11 @@ return {
     const hasHuman1 = activeSlots.some(s => s.controller === 'human1');
     const hasHuman2 = activeSlots.some(s => s.controller === 'human2');
     const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
-    const shouldShow = chk.checked || ((isTouchDevice || window.innerWidth < 820) && (hasHuman1 || hasHuman2));
+    const inArena = (currentView === 'arena' || (splitMode && currentView === 'studio'));
+    const shouldShow = inArena && (chk.checked || ((isTouchDevice || window.innerWidth < 1100) && (hasHuman1 || hasHuman2)));
     document.getElementById('touch-controls').classList.toggle('hidden', !shouldShow);
     const lbl = document.getElementById('touch-target-label');
-    if (lbl) lbl.textContent = hasHuman1 ? '手机操控 · 玩家 1' : (hasHuman2 ? '手机操控 · 玩家 2' : '手机操控 (请选玩家)');
+    if (lbl) lbl.textContent = hasHuman1 ? '平板/触屏 · 玩家 1' : (hasHuman2 ? '平板/触屏 · 玩家 2' : '触屏手柄 (请选玩家)');
   }
 
   function startMatchFromLobby() {
@@ -2902,7 +2911,30 @@ return {
 
   const joyZone = document.getElementById('joystick-zone');
   const joyKnob = document.getElementById('joystick-knob');
-  const JOY_MAX_R = 42;
+  const JOY_MAX_R = 48;
+
+  // Adjustable vertical position for tablet comfort (bottom % from 6% to 48%)
+  const PAD_POS_KEY = 'tank_trouble_pad_bottom_v1';
+  let padBottomPct = 18;
+  try {
+    const savedPct = Number(localStorage.getItem(PAD_POS_KEY));
+    if (savedPct >= 6 && savedPct <= 48) padBottomPct = savedPct;
+  } catch (_) {}
+  function applyPadHeight() {
+    document.getElementById('touch-controls').style.bottom = padBottomPct + '%';
+    try { localStorage.setItem(PAD_POS_KEY, String(padBottomPct)); } catch (_) {}
+  }
+  applyPadHeight();
+  document.getElementById('btn-pad-up').addEventListener('click', () => {
+    padBottomPct = Math.min(48, padBottomPct + 6);
+    applyPadHeight();
+    showToast(`手柄已上移（距底 ${padBottomPct}%）`);
+  });
+  document.getElementById('btn-pad-down').addEventListener('click', () => {
+    padBottomPct = Math.max(6, padBottomPct - 6);
+    applyPadHeight();
+    showToast(`手柄已下移（距底 ${padBottomPct}%）`);
+  });
   function updateJoystickFromEvent(e) {
     const rect = joyZone.getBoundingClientRect();
     let dx = e.clientX - (rect.left + rect.width / 2);
@@ -2936,7 +2968,7 @@ return {
     const isJoy = touchControlMode === 'joystick';
     document.getElementById('joystick-zone').classList.toggle('hidden', !isJoy);
     document.getElementById('dpad-zone').classList.toggle('hidden', isJoy);
-    document.getElementById('btn-touch-mode').textContent = isJoy ? '🕹️ 摇杆模式 (切换按键)' : '🎮 按键模式 (切换摇杆)';
+    document.getElementById('btn-touch-mode').textContent = isJoy ? '🕹️ 摇杆 (切按键)' : '🎮 按键 (切摇杆)';
   });
 
   window.addEventListener('resize', () => {
