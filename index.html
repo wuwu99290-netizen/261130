@@ -26,14 +26,8 @@
       line-height: 1.55;
       resize: none;
     }
-    textarea.code-editor:focus {
-      outline: none;
-    }
-    canvas {
-      display: block;
-      touch-action: none;
-    }
-    /* Custom subtle scrollbars */
+    textarea.code-editor:focus { outline: none; }
+    canvas { display: block; touch-action: none; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #1e293b; }
     ::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
@@ -48,15 +42,28 @@
       background: rgba(56, 189, 248, 0.35);
       border-color: rgba(56, 189, 248, 0.8);
     }
+    #joystick-zone {
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    input[type="color"] {
+      -webkit-appearance: none;
+      border: none;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    input[type="color"]::-webkit-color-swatch { border: 2px solid rgba(255,255,255,0.35); border-radius: 9999px; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
 
   <!-- Top Navigation Bar -->
   <header class="bg-slate-900/95 border-b border-slate-800 sticky top-0 z-30 backdrop-blur">
-    <div class="max-w-7xl mx-auto px-3 sm:px-4 h-14 flex items-center justify-between gap-2">
+    <div class="max-w-7xl mx-auto px-2.5 sm:px-4 h-14 flex items-center justify-between gap-2">
       <!-- Brand -->
-      <div class="flex items-center gap-2.5 min-w-0">
+      <div class="flex items-center gap-2 min-w-0">
         <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-rose-500 via-amber-500 to-sky-500 flex items-center justify-center shadow-lg shadow-rose-500/20 shrink-0">
           <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <rect x="4" y="7" width="12" height="10" rx="2"/>
@@ -64,28 +71,34 @@
             <circle cx="10" cy="12" r="2.2" fill="currentColor"/>
           </svg>
         </div>
-        <div class="truncate">
-          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-tight truncate">坦克动荡 · AI 编程竞技场</h1>
-          <p class="text-[11px] text-slate-400 hidden sm:block leading-tight">Tank Trouble × 自定义 JavaScript AI 对战平台</p>
+        <div class="truncate hidden sm:block">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-tight truncate">坦克动荡 · AI 竞技场</h1>
+          <p class="text-[11px] text-slate-400 leading-tight">Tank Trouble × 自定义 AI & 地图工坊</p>
         </div>
       </div>
 
       <!-- View Tabs -->
-      <nav class="flex items-center bg-slate-800/90 p-1 rounded-lg border border-slate-700/70 shrink-0">
-        <button id="tab-arena" class="nav-tab px-2.5 sm:px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition bg-sky-500 text-white shadow">
-          ⚔️ 竞技场
+      <nav class="flex items-center bg-slate-800/90 p-1 rounded-lg border border-slate-700/70 overflow-x-auto max-w-full">
+        <button id="tab-lobby" class="nav-tab px-2 sm:px-3 py-1.5 rounded-md text-xs font-semibold transition bg-sky-500 text-white shadow shrink-0">
+          🏠 大厅
         </button>
-        <button id="tab-studio" class="nav-tab px-2.5 sm:px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">
+        <button id="tab-arena" class="nav-tab px-2 sm:px-3 py-1.5 rounded-md text-xs font-semibold transition text-slate-300 hover:text-white shrink-0">
+          ⚔️ 对战
+        </button>
+        <button id="tab-map" class="nav-tab px-2 sm:px-3 py-1.5 rounded-md text-xs font-semibold transition text-slate-300 hover:text-white shrink-0">
+          🗺️ 地图工坊
+        </button>
+        <button id="tab-studio" class="nav-tab px-2 sm:px-3 py-1.5 rounded-md text-xs font-semibold transition text-slate-300 hover:text-white shrink-0">
           💻 AI 工坊
         </button>
-        <button id="tab-docs" class="nav-tab px-2.5 sm:px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">
-          📖 API 手册
+        <button id="tab-docs" class="nav-tab px-2 sm:px-3 py-1.5 rounded-md text-xs font-semibold transition text-slate-300 hover:text-white shrink-0">
+          📖 API
         </button>
       </nav>
 
       <!-- Global Quick Toggles -->
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="btn-sound" title="开关音效" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">
+        <button id="btn-sound" title="开关音效" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">
           🔊 <span class="hidden md:inline">音效</span>
         </button>
         <button id="btn-split-toggle" title="桌面分屏：左侧对战，右侧改代码" class="hidden lg:flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">
@@ -96,19 +109,117 @@
   </header>
 
   <!-- Main Workspace -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-3 flex flex-col gap-3">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-2.5 sm:px-4 py-3 flex flex-col gap-3">
+
+    <!-- ==================== VIEW 0: LOBBY / MODE SELECT ==================== -->
+    <section id="panel-lobby" class="flex flex-col gap-4 max-w-5xl w-full mx-auto py-1 sm:py-3">
+      <!-- Hero Banner -->
+      <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-sky-950/60 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-2xl">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-semibold mb-2">
+              👑 内置终极霸主 AI · 7 大经典道具 · 自定义地图与涂装
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">选择对局模式，准备开火！</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">支持电脑键盘与手机双拇指摇杆；你也可以亲自写 JS 代码创造 AI，连坦克颜色都能由代码动态决定。</p>
+          </div>
+          <button id="btn-start-match" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-extrabold text-base shadow-xl shadow-sky-600/25 transition active:scale-95 shrink-0">
+            ⚔️ 进入竞技场开战
+          </button>
+        </div>
+
+        <!-- Quick Mode Presets -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 mt-5">
+          <button data-preset="pve" class="mode-preset-btn text-left p-3 rounded-xl bg-slate-950/80 hover:bg-slate-800/80 border-2 border-sky-500 transition">
+            <div class="text-sm font-bold text-white">🎮 人机挑战</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">你 vs 终极霸主 AI</div>
+          </button>
+          <button data-preset="aivsai" class="mode-preset-btn text-left p-3 rounded-xl bg-slate-950/80 hover:bg-slate-800/80 border border-slate-800 transition">
+            <div class="text-sm font-bold text-white">🤖 AI 巅峰对决</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">我的 AI vs 终极霸主</div>
+          </button>
+          <button data-preset="pvp" class="mode-preset-btn text-left p-3 rounded-xl bg-slate-950/80 hover:bg-slate-800/80 border border-slate-800 transition">
+            <div class="text-sm font-bold text-white">👥 双人同屏</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">WASD vs 方向键</div>
+          </button>
+          <button data-preset="ffa4" class="mode-preset-btn text-left p-3 rounded-xl bg-slate-950/80 hover:bg-slate-800/80 border border-slate-800 transition">
+            <div class="text-sm font-bold text-white">🔥 4 人大乱斗</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">多方混战 · 满屏反弹</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Match Configuration Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Tank Roster & Colors -->
+        <div class="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-sm font-bold text-white">🛡️ 参战坦克与涂装颜色</h3>
+            <div class="inline-flex bg-slate-800 rounded-lg p-0.5 border border-slate-700">
+              <button data-count="2" class="lobby-count-btn px-3 py-1 text-xs font-semibold rounded-md bg-sky-500 text-white">2 人</button>
+              <button data-count="3" class="lobby-count-btn px-3 py-1 text-xs font-semibold rounded-md text-slate-400 hover:text-white">3 人</button>
+              <button data-count="4" class="lobby-count-btn px-3 py-1 text-xs font-semibold rounded-md text-slate-400 hover:text-white">4 人</button>
+            </div>
+          </div>
+          <div id="lobby-slots-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          <p class="text-[11px] text-slate-400 mt-3">💡 提示：AI 也可以在代码里调用 <code class="text-sky-300 font-mono-code">api.setColor('#颜色')</code> 或在返回值里加上 <code class="text-sky-300 font-mono-code">color</code> 来实时更改自己的涂装颜色！</p>
+        </div>
+
+        <!-- Map & Rules Config -->
+        <div class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl flex flex-col justify-between gap-4">
+          <div class="space-y-3.5">
+            <h3 class="text-sm font-bold text-white">🗺️ 地图与规则设置</h3>
+
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">地图来源</label>
+              <select id="lobby-map-source" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500"></select>
+            </div>
+
+            <div id="lobby-size-row">
+              <label class="block text-xs text-slate-400 mb-1">随机迷宫尺寸</label>
+              <select id="lobby-map-size" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500">
+                <option value="tiny">迷你近战 (5×4)</option>
+                <option value="small">紧凑快节奏 (7×5)</option>
+                <option value="medium" selected>标准经典 (9×6)</option>
+                <option value="large">大型迷宫 (11×7)</option>
+                <option value="huge">超大史诗 (13×8)</option>
+              </select>
+            </div>
+
+            <label class="flex items-center justify-between p-2.5 rounded-lg bg-slate-950 border border-slate-800 cursor-pointer">
+              <div>
+                <div class="text-xs font-semibold text-slate-200">🎁 经典道具刷新</div>
+                <div class="text-[10px] text-slate-400">激光 / 追踪导弹 / 破片弹 / 散弹 / 加特林 / 地雷 / 护盾</div>
+              </div>
+              <input id="lobby-powerups" type="checkbox" checked class="accent-sky-500 w-4 h-4" />
+            </label>
+          </div>
+
+          <div class="flex gap-2">
+            <button id="btn-lobby-goto-map" class="flex-1 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">
+              🗺️ 自制地图
+            </button>
+            <button id="btn-lobby-goto-studio" class="flex-1 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-sky-300 transition">
+              💻 写 AI 代码
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- ==================== VIEW 1: ARENA + OPTIONAL SPLIT STUDIO ==================== -->
-    <div id="main-grid" class="flex-1 grid grid-cols-1 gap-3 min-h-0">
+    <div id="main-grid" class="hidden flex-1 grid grid-cols-1 gap-3 min-h-0">
 
       <!-- ARENA PANEL -->
-      <section id="panel-arena" class="flex flex-col gap-3 min-w-0">
+      <section id="panel-arena" class="flex flex-col gap-2.5 min-w-0">
 
         <!-- Tank Slots & Scoreboard Bar -->
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5 sm:p-3 shadow-lg">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">参战坦克</span>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-2 sm:p-3 shadow-lg">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button id="btn-back-lobby" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition">
+                🏠 大厅
+              </button>
               <div class="inline-flex bg-slate-800 rounded-lg p-0.5 border border-slate-700">
                 <button data-count="2" class="tank-count-btn px-2 py-0.5 text-xs font-semibold rounded-md bg-sky-500 text-white">2P</button>
                 <button data-count="3" class="tank-count-btn px-2 py-0.5 text-xs font-semibold rounded-md text-slate-400 hover:text-white">3P</button>
@@ -124,21 +235,21 @@
                 ⏸ 暂停
               </button>
               <button id="btn-new-round" class="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-xs font-semibold transition">
-                🔄 换图重开
+                🔄 下一局
               </button>
               <button id="btn-reset-scores" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-semibold transition">
-                🏆 重置比分
+                🏆 清零
               </button>
             </div>
           </div>
 
           <!-- Dynamic Tank Cards -->
-          <div id="tank-slots-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2"></div>
+          <div id="tank-slots-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-1.5 sm:gap-2"></div>
         </div>
 
         <!-- Canvas Stage -->
         <div class="relative bg-slate-900 border border-slate-800 rounded-xl p-2 sm:p-3 shadow-xl flex flex-col items-center justify-center overflow-hidden">
-          <div id="canvas-wrapper" class="relative w-full flex items-center justify-center" style="min-height: 360px; max-height: 68vh;">
+          <div id="canvas-wrapper" class="relative w-full flex items-center justify-center min-h-[240px] sm:min-h-[360px] max-h-[54vh] sm:max-h-[68vh]">
             <canvas id="game-canvas" class="rounded-lg shadow-inner bg-slate-100"></canvas>
 
             <!-- Round Over / Winner Overlay -->
@@ -157,60 +268,77 @@
           </div>
 
           <!-- Arena Controls & Settings Bar -->
-          <div class="w-full mt-2.5 pt-2.5 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="w-full mt-2 pt-2 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex items-center gap-2 flex-wrap">
-              <label class="flex items-center gap-1.5 text-slate-300">
+              <label class="flex items-center gap-1 text-slate-300">
                 <span>倍速:</span>
-                <select id="sel-speed" class="bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-slate-100 text-xs focus:outline-none focus:border-sky-500">
-                  <option value="1">1x 正常</option>
-                  <option value="2">2x 加速</option>
-                  <option value="4">4x 极速 (AI 对战)</option>
+                <select id="sel-speed" class="bg-slate-800 border border-slate-700 rounded-md px-1.5 py-1 text-slate-100 text-xs focus:outline-none focus:border-sky-500">
+                  <option value="1">1x</option>
+                  <option value="2">2x</option>
+                  <option value="4">4x</option>
                 </select>
               </label>
 
-              <label class="flex items-center gap-1.5 text-slate-300">
+              <label class="flex items-center gap-1 text-slate-300">
                 <span>地图:</span>
-                <select id="sel-map-size" class="bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-slate-100 text-xs focus:outline-none focus:border-sky-500">
-                  <option value="small">紧凑 (7×5)</option>
-                  <option value="medium" selected>标准 (9×6)</option>
-                  <option value="large">大型 (11×7)</option>
-                </select>
+                <select id="sel-map-source" class="bg-slate-800 border border-slate-700 rounded-md px-1.5 py-1 text-slate-100 text-xs max-w-[115px] focus:outline-none focus:border-sky-500"></select>
               </label>
 
-              <label class="flex items-center gap-1.5 cursor-pointer text-slate-300 select-none">
+              <select id="sel-map-size" class="bg-slate-800 border border-slate-700 rounded-md px-1.5 py-1 text-slate-100 text-xs focus:outline-none focus:border-sky-500">
+                <option value="tiny">5×4</option>
+                <option value="small">7×5</option>
+                <option value="medium" selected>9×6</option>
+                <option value="large">11×7</option>
+                <option value="huge">13×8</option>
+              </select>
+
+              <label class="flex items-center gap-1 cursor-pointer text-slate-300 select-none">
                 <input id="chk-powerups" type="checkbox" checked class="accent-sky-500 rounded" />
-                <span>道具刷新</span>
+                <span>道具</span>
               </label>
 
-              <label class="flex items-center gap-1.5 cursor-pointer text-slate-300 select-none">
+              <label class="flex items-center gap-1 cursor-pointer text-slate-300 select-none">
                 <input id="chk-debug" type="checkbox" class="accent-emerald-500 rounded" />
-                <span>AI 调试视图</span>
+                <span>AI调试</span>
               </label>
 
-              <label class="flex items-center gap-1.5 cursor-pointer text-slate-300 select-none">
+              <label class="flex items-center gap-1 cursor-pointer text-slate-300 select-none">
                 <input id="chk-touch" type="checkbox" class="accent-sky-500 rounded" />
-                <span>虚拟按键</span>
+                <span>手柄</span>
               </label>
             </div>
 
-            <div class="text-slate-400 hidden sm:flex items-center gap-3">
-              <span><strong class="text-rose-400">玩家1:</strong> WASD + 空格/Q</span>
-              <span><strong class="text-sky-400">玩家2:</strong> 方向键 + 回车/M</span>
+            <div class="text-slate-400 hidden xl:flex items-center gap-3">
+              <span><strong class="text-rose-400">P1:</strong> WASD + 空格/Q</span>
+              <span><strong class="text-sky-400">P2:</strong> 方向键 + 回车/M</span>
             </div>
           </div>
 
-          <!-- Touch / On-Screen Controls (Shown when toggled or on touch screens with human player) -->
-          <div id="touch-controls" class="hidden w-full mt-3 pt-3 border-t border-slate-800 flex items-center justify-between gap-4 px-2">
-            <div class="grid grid-cols-3 gap-1.5 w-36">
-              <div></div>
-              <button data-key="up" class="touch-btn h-11 rounded-lg bg-slate-800 border border-slate-700 text-white font-bold text-base">▲</button>
-              <div></div>
-              <button data-key="left" class="touch-btn h-11 rounded-lg bg-slate-800 border border-slate-700 text-white font-bold text-base">◀</button>
-              <button data-key="down" class="touch-btn h-11 rounded-lg bg-slate-800 border border-slate-700 text-white font-bold text-base">▼</button>
-              <button data-key="right" class="touch-btn h-11 rounded-lg bg-slate-800 border border-slate-700 text-white font-bold text-base">▶</button>
+          <!-- Touch / On-Screen Controls -->
+          <div id="touch-controls" class="hidden w-full mt-2.5 pt-2.5 border-t border-slate-800 flex items-center justify-between gap-3 px-2 sm:px-4 select-none">
+            <div class="flex items-center">
+              <div id="joystick-zone" class="relative w-32 h-32 rounded-full bg-slate-800/80 border-2 border-slate-700 flex items-center justify-center shadow-inner">
+                <div class="w-12 h-12 rounded-full border border-slate-600/50 pointer-events-none"></div>
+                <div id="joystick-knob" class="absolute w-12 h-12 rounded-full bg-gradient-to-br from-sky-400 to-sky-600 border-2 border-sky-200 shadow-lg pointer-events-none" style="transform: translate(0px, 0px);"></div>
+              </div>
+              <div id="dpad-zone" class="hidden grid grid-cols-3 gap-1.5 w-36">
+                <div></div>
+                <button data-key="up" class="touch-btn h-11 rounded-lg bg-slate-800 border border-slate-700 text-white font-bold text-base">▲</button>
+                <div></div>
+                <button data-key="left" class="touch-btn h-11 rounded-lg bg-slate-800 border border-slate-700 text-white font-bold text-base">◀</button>
+                <button data-key="down" class="touch-btn h-11 rounded-lg bg-slate-800 border border-slate-700 text-white font-bold text-base">▼</button>
+                <button data-key="right" class="touch-btn h-11 rounded-lg bg-slate-800 border border-slate-700 text-white font-bold text-base">▶</button>
+              </div>
             </div>
-            <div class="text-[11px] text-slate-400 text-center">控制 玩家 1</div>
-            <button data-key="shoot" class="touch-btn w-20 h-20 rounded-full bg-rose-600/80 border-2 border-rose-400 text-white font-extrabold text-sm shadow-lg shadow-rose-600/30">
+
+            <div class="flex flex-col items-center gap-1.5 text-center">
+              <span id="touch-target-label" class="text-[11px] font-semibold text-slate-300">手机操控 · 玩家 1</span>
+              <button id="btn-touch-mode" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-medium text-sky-300 transition">
+                🕹️ 摇杆模式 (切换按键)
+              </button>
+            </div>
+
+            <button data-key="shoot" class="touch-btn w-24 h-24 rounded-full bg-gradient-to-br from-rose-500 to-rose-700 border-2 border-rose-300 text-white font-extrabold text-base shadow-xl shadow-rose-600/30 shrink-0">
               开火
             </button>
           </div>
@@ -223,7 +351,7 @@
           <!-- Studio Top Bar -->
           <div class="p-3 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2 flex-wrap">
-              <select id="studio-ai-select" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-sm font-semibold text-white focus:outline-none focus:border-sky-500 max-w-[220px]"></select>
+              <select id="studio-ai-select" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-sm font-semibold text-white focus:outline-none focus:border-sky-500 max-w-[230px]"></select>
               <button id="btn-new-ai" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">
                 + 新建 AI
               </button>
@@ -248,7 +376,6 @@
             </div>
           </div>
 
-          <!-- Read-only notice for built-in AIs -->
           <div id="builtin-notice" class="hidden px-3 py-2 bg-amber-500/10 border-b border-amber-500/20 text-amber-200 text-xs flex items-center justify-between gap-2">
             <span>🔒 这是内置参考 AI（只读）。点击右侧按钮可复制一份到「我的 AI」里自由修改。</span>
             <button id="btn-fork-inline" class="px-2.5 py-1 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shrink-0">
@@ -259,34 +386,32 @@
           <!-- Quick Snippet Toolbar -->
           <div class="px-3 py-2 bg-slate-950/60 border-b border-slate-800 flex items-center gap-1.5 overflow-x-auto text-[11px]">
             <span class="text-slate-400 shrink-0 mr-1">快捷插入:</span>
+            <button data-snippet="color" class="snippet-btn px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-pink-300 border border-slate-700 shrink-0">+ 自定义颜色</button>
             <button data-snippet="path" class="snippet-btn px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 shrink-0">+ 迷宫寻路</button>
             <button data-snippet="los" class="snippet-btn px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 shrink-0">+ 直射瞄准</button>
-            <button data-snippet="ricochet" class="snippet-btn px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 shrink-0">+ 墙壁反弹计算</button>
-            <button data-snippet="dodge" class="snippet-btn px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-rose-300 border border-slate-700 shrink-0">+ 躲避来袭子弹</button>
+            <button data-snippet="ricochet" class="snippet-btn px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 shrink-0">+ 反弹计算</button>
+            <button data-snippet="dodge" class="snippet-btn px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-rose-300 border border-slate-700 shrink-0">+ 躲避子弹</button>
             <button data-snippet="powerup" class="snippet-btn px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-purple-300 border border-slate-700 shrink-0">+ 抢夺道具</button>
           </div>
 
-          <!-- Function Signature Header -->
           <div class="px-4 py-1.5 bg-slate-950 text-xs font-mono-code text-slate-400 border-b border-slate-800/80 flex items-center justify-between">
             <span><span class="text-purple-400">function</span> <span class="text-sky-400">think</span>(<span class="text-amber-300">state</span>, <span class="text-emerald-300">api</span>) {</span>
             <span id="editor-dirty-badge" class="text-[11px] text-slate-500">已同步</span>
           </div>
 
-          <!-- Code Textarea -->
           <div class="relative flex-1 min-h-[340px] flex bg-slate-950">
             <textarea
               id="code-editor"
               spellcheck="false"
               class="code-editor font-mono-code w-full min-h-[340px] lg:min-h-[430px] p-4 bg-slate-950 text-slate-100 text-xs sm:text-[13px] border-0"
-              placeholder="// 在这里编写你的 AI 逻辑，返回 { forward, turn, shoot }"
+              placeholder="// 在这里编写你的 AI 逻辑，返回 { forward, turn, shoot, color }"
             ></textarea>
           </div>
 
           <div class="px-4 py-1 bg-slate-950 text-xs font-mono-code text-slate-400 border-t border-slate-800/80">
-            } <span class="text-slate-500 ml-2">// 返回值: { forward: -1..1, turn: -1..1, shoot: boolean }</span>
+            } <span class="text-slate-500 ml-2">// 返回值: { forward: -1..1, turn: -1..1, shoot: boolean, color?: '#hex' }</span>
           </div>
 
-          <!-- Console / Output Bar -->
           <div class="p-3 bg-slate-900 border-t border-slate-800">
             <div class="flex items-center justify-between mb-1">
               <span class="text-xs font-semibold text-slate-400">编译器与诊断输出</span>
@@ -298,74 +423,124 @@
           </div>
         </div>
       </section>
-
     </div>
 
-    <!-- ==================== VIEW 3: API DOCS ==================== -->
+    <!-- ==================== VIEW 3: CUSTOM MAP EDITOR ==================== -->
+    <section id="panel-map" class="hidden flex-col gap-3 max-w-5xl w-full mx-auto">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 sm:p-4 shadow-xl flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-white">🗺️ 自定义地图工坊</h2>
+            <p class="text-xs text-slate-400">点击或轻触网格之间的任意内部墙边，即可自由添加或拆除墙壁！</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <select id="map-saved-select" class="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white"></select>
+            <button id="btn-map-save" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">
+              💾 保存为新地图
+            </button>
+            <button id="btn-map-delete" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-semibold transition">
+              🗑 删除
+            </button>
+            <button id="btn-map-play" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white text-xs font-bold shadow transition">
+              🚀 用这张地图开战
+            </button>
+          </div>
+        </div>
+
+        <!-- Map Editor Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 text-xs">
+          <div class="flex items-center gap-2 flex-wrap">
+            <label class="flex items-center gap-1 text-slate-300">
+              <span>宽度(列):</span>
+              <select id="map-cols-sel" class="bg-slate-800 border border-slate-700 rounded px-2 py-1 text-white">
+                <option value="5">5</option>
+                <option value="7">7</option>
+                <option value="9" selected>9</option>
+                <option value="11">11</option>
+                <option value="13">13</option>
+              </select>
+            </label>
+            <label class="flex items-center gap-1 text-slate-300">
+              <span>高度(行):</span>
+              <select id="map-rows-sel" class="bg-slate-800 border border-slate-700 rounded px-2 py-1 text-white">
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6" selected>6</option>
+                <option value="7">7</option>
+                <option value="8">8</option>
+              </select>
+            </label>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button id="btn-map-random" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 font-medium">🎲 随机迷宫底图</button>
+            <button id="btn-map-clear" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium">🧹 清空内部墙</button>
+            <button id="btn-map-fill" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium">🧱 填满内部墙</button>
+          </div>
+        </div>
+
+        <!-- Editor Canvas -->
+        <div class="w-full flex items-center justify-center bg-slate-950/60 border border-slate-800 rounded-xl p-2 sm:p-4 overflow-hidden">
+          <canvas id="map-editor-canvas" class="rounded-lg shadow-lg bg-slate-100 cursor-pointer"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: API DOCS ==================== -->
     <section id="panel-docs" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-6 shadow-xl">
       <div class="max-w-4xl mx-auto space-y-6">
         <div class="border-b border-slate-800 pb-4">
           <h2 class="text-xl font-bold text-white">📖 坦克动荡 AI 编程 API 手册</h2>
-          <p class="text-sm text-slate-400 mt-1">每帧（约 60 次/秒）引擎都会调用你编写的 <code class="text-sky-300 font-mono-code">think(state, api)</code> 函数体，你只需返回一个控制指令对象即可驱动你的坦克。</p>
+          <p class="text-sm text-slate-400 mt-1">每帧（约 60 次/秒）引擎会调用你编写的 <code class="text-sky-300 font-mono-code">think(state, api)</code> 函数，返回一个控制指令对象即可驱动坦克。</p>
         </div>
 
-        <!-- Return value -->
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
-          <h3 class="text-sm font-bold text-amber-400 mb-2">1. 返回值格式（控制指令）</h3>
+          <h3 class="text-sm font-bold text-amber-400 mb-2">1. 返回值格式（支持动态设置 AI 涂装颜色！）</h3>
           <pre class="font-mono-code text-xs text-slate-200 overflow-x-auto leading-relaxed">return {
-  forward: 1,    // 前进/倒车力度：-1 (全速倒车) ~ 0 (停止) ~ 1 (全速前进)
-  turn: 0.5,     // 转向力度：-1 (向左/逆时针旋转) ~ 0 (直行) ~ 1 (向右/顺时针旋转)
-  shoot: true    // 是否开火：true / false
+  forward: 1,        // 前进/倒车：-1 ~ 1
+  turn: 0.5,         // 转向力度：-1 (左转) ~ 1 (右转)
+  shoot: true,       // 是否开火：true / false
+  color: '#8b5cf6'   // 可选：让 AI 自己决定涂装颜色（也可调用 api.setColor('#8b5cf6')）
 };</pre>
         </div>
 
-        <!-- State object -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
             <h3 class="text-sm font-bold text-sky-400 mb-2">2. <code class="font-mono-code">state</code> 战场感知数据</h3>
             <ul class="text-xs text-slate-300 space-y-2 leading-relaxed">
-              <li><code class="text-amber-300 font-mono-code">state.me</code>：己方坦克 <code class="text-slate-400">{ id, x, y, angle, vx, vy, cooldown, ammo, maxAmmo, powerup, shield, radius }</code></li>
-              <li><code class="text-amber-300 font-mono-code">state.enemies</code>：存活敌方数组，每项含 <code class="text-slate-400">{ id, x, y, angle, vx, vy, powerup, shield }</code></li>
-              <li><code class="text-amber-300 font-mono-code">state.bullets</code>：场上子弹数组 <code class="text-slate-400">{ x, y, vx, vy, ownerId, isMine, age, timeLeft, bounces }</code></li>
-              <li><code class="text-amber-300 font-mono-code">state.powerups</code>：场上道具 <code class="text-slate-400">{ x, y, type }</code>，type 可为 <code class="text-purple-300">'laser' | 'shotgun' | 'gatling' | 'shield'</code></li>
-              <li><code class="text-amber-300 font-mono-code">state.walls</code>：所有墙体线段 <code class="text-slate-400">{ x1, y1, x2, y2 }</code></li>
-              <li><code class="text-amber-300 font-mono-code">state.map</code>：地图尺寸 <code class="text-slate-400">{ width, height, cols, rows, cellSize }</code></li>
-              <li><code class="text-amber-300 font-mono-code">state.memory</code>：跨帧记忆对象 <code class="text-slate-400">{}</code>，每局自动清空，可存状态机/计时器</li>
+              <li><code class="text-amber-300 font-mono-code">state.me</code>：己方坦克 <code class="text-slate-400">{ id, x, y, angle, vx, vy, cooldown, ammo, maxAmmo, powerup, shield, radius, color }</code></li>
+              <li><code class="text-amber-300 font-mono-code">state.enemies</code>：存活敌方数组 <code class="text-slate-400">{ id, x, y, angle, vx, vy, powerup, shield }</code></li>
+              <li><code class="text-amber-300 font-mono-code">state.bullets</code>：场上子弹/导弹 <code class="text-slate-400">{ x, y, vx, vy, ownerId, isMine, age, timeLeft, bounces, kind }</code></li>
+              <li><code class="text-amber-300 font-mono-code">state.mines</code>：场上地雷 <code class="text-slate-400">{ x, y, armed, isMine }</code></li>
+              <li><code class="text-amber-300 font-mono-code">state.powerups</code>：场上道具 <code class="text-slate-400">{ x, y, type }</code>，含 <code class="text-purple-300">'laser' | 'homing' | 'frag' | 'shotgun' | 'gatling' | 'mine' | 'shield'</code></li>
+              <li><code class="text-amber-300 font-mono-code">state.walls / map / memory / dt / time</code>：墙体、地图尺寸与跨帧记忆对象</li>
             </ul>
           </div>
 
           <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
             <h3 class="text-sm font-bold text-emerald-400 mb-2">3. <code class="font-mono-code">api</code> 战术工具函数</h3>
             <ul class="text-xs text-slate-300 space-y-2 leading-relaxed">
+              <li><code class="text-emerald-300 font-mono-code">api.setColor(hex)</code>：动态修改本坦克的颜色（如 <code class="text-slate-400">'#ec4899'</code>）</li>
               <li><code class="text-emerald-300 font-mono-code">api.dist(x1, y1, x2, y2)</code>：计算两点距离</li>
-              <li><code class="text-emerald-300 font-mono-code">api.angleTo(x, y)</code>：己方指向目标点的绝对弧度角</li>
-              <li><code class="text-emerald-300 font-mono-code">api.angleDiff(targetAngle)</code>：当前朝向到目标角的最短夹角 <code class="text-slate-400">[-π, π]</code>（正值右转，负值左转）</li>
+              <li><code class="text-emerald-300 font-mono-code">api.angleTo(x, y)</code> / <code class="text-emerald-300 font-mono-code">api.angleDiff(a)</code>：目标角与最短转向差</li>
               <li><code class="text-emerald-300 font-mono-code">api.hasLineOfSight(x1, y1, x2, y2)</code>：判断两点间是否无墙遮挡</li>
-              <li><code class="text-emerald-300 font-mono-code">api.raycast(x, y, angle, maxDist)</code>：发射探测射线，返回 <code class="text-slate-400">{ hit, x, y, dist, nx, ny }</code></li>
-              <li><code class="text-emerald-300 font-mono-code">api.findPath(x, y)</code>：BFS 迷宫寻路，返回路径航点数组 <code class="text-slate-400">[{ x, y }, ...]</code></li>
-              <li><code class="text-emerald-300 font-mono-code">api.findRicochetShot(tx, ty)</code>：自动寻找直射或 1 次墙壁反弹射击角度，返回 <code class="text-slate-400">{ angle, bounces, hitWallX, hitWallY }</code> 或 <code class="text-slate-400">null</code></li>
-              <li><code class="text-emerald-300 font-mono-code">api.drawLine / drawCircle / drawText</code>：开启「AI 调试视图」后在画布绘制辅助线</li>
+              <li><code class="text-emerald-300 font-mono-code">api.raycast(x, y, angle, maxDist)</code>：发射射线探测墙壁</li>
+              <li><code class="text-emerald-300 font-mono-code">api.findPath(x, y)</code>：BFS 迷宫寻路，返回航点数组</li>
+              <li><code class="text-emerald-300 font-mono-code">api.findRicochetShot(tx, ty)</code>：自动寻找直射或 1 次墙壁反弹射击角度</li>
+              <li><code class="text-emerald-300 font-mono-code">api.predictBullet(bullet, seconds)</code>：模拟子弹未来反弹轨迹，返回路径点数组</li>
+              <li><code class="text-emerald-300 font-mono-code">api.drawLine / drawCircle / drawText</code>：开启「AI调试」后绘制辅助线</li>
             </ul>
           </div>
-        </div>
-
-        <!-- Pro Tips -->
-        <div class="bg-sky-950/40 border border-sky-500/30 rounded-xl p-4 text-xs text-sky-100 space-y-1.5">
-          <div class="font-bold text-sky-300 text-sm">💡 进阶编写建议</div>
-          <p>• <strong>防自杀机制：</strong>坦克动荡的子弹反弹后会伤害自己！近距离贴墙开火前可用 <code class="font-mono-code text-sky-300">api.raycast(me.x, me.y, me.angle, 40)</code> 检查炮口前是否紧贴墙壁。</p>
-          <p>• <strong>利用内置 AI 学习：</strong>在「AI 工坊」里可以查看全部 4 个内置 AI 的完整源码，并一键「复制为副本」魔改出更强的版本！</p>
-          <p>• <strong>高速训练验证：</strong>将红蓝双方都设为自定义 AI，把倍速调到 <strong>4x</strong>，即可快速检验两个 AI 的胜率差距。</p>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Modal for Create / Rename AI -->
+  <!-- Modal for Create / Rename AI or Save Map -->
   <div id="modal-backdrop" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-5 shadow-2xl">
-      <h3 id="modal-title" class="text-base font-bold text-white mb-2">新建自定义 AI</h3>
-      <p id="modal-desc" class="text-xs text-slate-400 mb-3">给你的 AI 起一个响亮的名字：</p>
-      <input id="modal-input" type="text" maxlength="24" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500" placeholder="例如：弹道终结者 v1" />
+      <h3 id="modal-title" class="text-base font-bold text-white mb-2">输入名称</h3>
+      <p id="modal-desc" class="text-xs text-slate-400 mb-3"></p>
+      <input id="modal-input" type="text" maxlength="24" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500" />
       <div class="flex justify-end gap-2 mt-4">
         <button id="modal-cancel" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold">取消</button>
         <button id="modal-confirm" class="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold">确认</button>
@@ -374,114 +549,91 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-800 border border-slate-600 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-2xl transition-opacity"></div>
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-800 border border-slate-600 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-2xl"></div>
 
 <script>
 (() => {
   'use strict';
 
   /* =========================================================================
-   * 1. SOUND SYNTHESIZER (Web Audio API, no external files)
+   * 0. COLOR HELPERS
+   * ========================================================================= */
+  const COLOR_SWATCHES = ['#e11d48', '#2563eb', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4', '#475569'];
+
+  function isValidHexColor(c) {
+    return typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c.trim());
+  }
+
+  function shadeHex(hex, percent) {
+    if (!isValidHexColor(hex)) return '#334155';
+    const num = parseInt(hex.slice(1), 16);
+    const r = Math.max(0, Math.min(255, ((num >> 16) & 255) + Math.round(255 * percent)));
+    const g = Math.max(0, Math.min(255, ((num >> 8) & 255) + Math.round(255 * percent)));
+    const b = Math.max(0, Math.min(255, (num & 255) + Math.round(255 * percent)));
+    return '#' + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
+  }
+
+  /* =========================================================================
+   * 1. SOUND SYNTHESIZER (Web Audio API)
    * ========================================================================= */
   class SoundFX {
-    constructor() {
-      this.ctx = null;
-      this.muted = false;
-    }
+    constructor() { this.ctx = null; this.muted = false; }
     unlock() {
       if (!this.ctx) {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (AC) this.ctx = new AC();
       }
-      if (this.ctx && this.ctx.state === 'suspended') {
-        this.ctx.resume().catch(() => {});
-      }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
     }
     play(type) {
       if (this.muted) return;
       this.unlock();
       if (!this.ctx) return;
       const now = this.ctx.currentTime;
-
-      if (type === 'shoot') {
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(220, now);
-        osc.frequency.exponentialRampToValueAtTime(55, now + 0.11);
-        gain.gain.setValueAtTime(0.18, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-        osc.connect(gain); gain.connect(this.ctx.destination);
-        osc.start(now); osc.stop(now + 0.12);
-      } else if (type === 'bounce') {
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(520 + Math.random() * 140, now);
-        osc.frequency.exponentialRampToValueAtTime(280, now + 0.045);
-        gain.gain.setValueAtTime(0.06, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-        osc.connect(gain); gain.connect(this.ctx.destination);
-        osc.start(now); osc.stop(now + 0.05);
-      } else if (type === 'laser') {
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(980, now);
-        osc.frequency.exponentialRampToValueAtTime(180, now + 0.24);
-        gain.gain.setValueAtTime(0.16, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-        osc.connect(gain); gain.connect(this.ctx.destination);
-        osc.start(now); osc.stop(now + 0.25);
-      } else if (type === 'pickup') {
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(523, now);
-        osc.frequency.setValueAtTime(659, now + 0.06);
-        osc.frequency.setValueAtTime(784, now + 0.12);
-        gain.gain.setValueAtTime(0.12, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-        osc.connect(gain); gain.connect(this.ctx.destination);
-        osc.start(now); osc.stop(now + 0.22);
-      } else if (type === 'shield') {
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(420, now);
-        osc.frequency.exponentialRampToValueAtTime(140, now + 0.15);
-        gain.gain.setValueAtTime(0.1, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-        osc.connect(gain); gain.connect(this.ctx.destination);
-        osc.start(now); osc.stop(now + 0.16);
+      const osc = (freq1, freq2, dur, wave, vol) => {
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = wave;
+        o.frequency.setValueAtTime(freq1, now);
+        o.frequency.exponentialRampToValueAtTime(Math.max(20, freq2), now + dur);
+        g.gain.setValueAtTime(vol, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        o.connect(g); g.connect(this.ctx.destination);
+        o.start(now); o.stop(now + dur + 0.01);
+      };
+      if (type === 'shoot') osc(220, 55, 0.11, 'triangle', 0.16);
+      else if (type === 'bounce') osc(520 + Math.random() * 140, 260, 0.045, 'sine', 0.055);
+      else if (type === 'laser') osc(980, 170, 0.24, 'sawtooth', 0.15);
+      else if (type === 'missile') osc(320, 620, 0.18, 'sawtooth', 0.1);
+      else if (type === 'mine') osc(660, 420, 0.1, 'square', 0.08);
+      else if (type === 'shield') osc(420, 140, 0.15, 'square', 0.1);
+      else if (type === 'pickup') {
+        [523, 659, 784].forEach((f, i) => {
+          const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(f, now + i * 0.055);
+          g.gain.setValueAtTime(0.11, now + i * 0.055);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.12);
+          o.connect(g); g.connect(this.ctx.destination);
+          o.start(now + i * 0.055); o.stop(now + i * 0.055 + 0.13);
+        });
       } else if (type === 'explode') {
-        const bufferSize = this.ctx.sampleRate * 0.35;
-        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-        const data = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-          data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 1.8);
-        }
-        const noise = this.ctx.createBufferSource();
-        noise.buffer = buffer;
-        const filter = this.ctx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(650, now);
-        filter.frequency.exponentialRampToValueAtTime(90, now + 0.35);
-        const gain = this.ctx.createGain();
-        gain.gain.setValueAtTime(0.32, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-        noise.connect(filter); filter.connect(gain); gain.connect(this.ctx.destination);
-        noise.start(now);
+        const len = Math.floor(this.ctx.sampleRate * 0.35);
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.8);
+        const n = this.ctx.createBufferSource(); n.buffer = buf;
+        const flt = this.ctx.createBiquadFilter(); flt.type = 'lowpass';
+        flt.frequency.setValueAtTime(650, now); flt.frequency.exponentialRampToValueAtTime(85, now + 0.35);
+        const g = this.ctx.createGain(); g.gain.setValueAtTime(0.3, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        n.connect(flt); flt.connect(g); g.connect(this.ctx.destination); n.start(now);
       } else if (type === 'win') {
-        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
-          gain.gain.setValueAtTime(0.12, now + idx * 0.08);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.25);
-          osc.connect(gain); gain.connect(this.ctx.destination);
-          osc.start(now + idx * 0.08); osc.stop(now + idx * 0.08 + 0.26);
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.type = 'triangle'; o.frequency.setValueAtTime(f, now + i * 0.08);
+          g.gain.setValueAtTime(0.11, now + i * 0.08);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.25);
+          o.connect(g); g.connect(this.ctx.destination);
+          o.start(now + i * 0.08); o.stop(now + i * 0.08 + 0.26);
         });
       }
     }
@@ -489,9 +641,165 @@
   const sfx = new SoundFX();
 
   /* =========================================================================
-   * 2. BUILT-IN AI TEMPLATES & CUSTOM AI STORAGE
+   * 2. BUILT-IN AIs (INCLUDING DEFAULT STRONGEST "终极霸主 APEX AI")
    * ========================================================================= */
   const BUILTIN_AIS = [
+    {
+      id: 'builtin_apex',
+      name: '👑 终极霸主 (默认最强 AI)',
+      builtin: true,
+      code: `// 👑 终极霸主 (Apex AI) — 真正模拟反弹弹道躲避 + 提前量预判 + 墙壁反弹绝杀 + 道具战术
+const { me, enemies, bullets, mines, powerups, memory } = state;
+
+// 动态涂装：有护盾变青金，锁定目标变紫红，平常为暗夜曜金
+if (me.shield > 0) api.setColor('#06b6d4');
+else if (me.powerup === 'laser' || me.powerup === 'homing') api.setColor('#db2777');
+else api.setColor('#7c3aed');
+
+if (enemies.length === 0) return { forward: 0, turn: 0, shoot: false };
+
+// 1. 弹道级生存躲避：模拟所有潜在致命子弹未来 0.65 秒的反弹路径
+let urgentThreats = [];
+for (const b of bullets) {
+  if (b.isMine && b.age < 0.34) continue;
+  const quickDist = api.dist(me.x, me.y, b.x, b.y);
+  if (quickDist > 230 && b.kind !== 'homing') continue;
+  const pts = api.predictBullet(b, 0.65);
+  let minD = Infinity;
+  let closestPt = null;
+  for (const pt of pts) {
+    const d = api.dist(me.x, me.y, pt.x, pt.y);
+    if (d < minD) { minD = d; closestPt = pt; }
+  }
+  if (minD < 34) {
+    urgentThreats.push({ b, pts, minD, closestPt });
+    api.drawCircle(b.x, b.y, 12, '#ef4444');
+  }
+}
+
+// 加上已激活的地雷威胁
+for (const m of mines) {
+  if (!m.armed) continue;
+  if (api.dist(me.x, me.y, m.x, m.y) < 55) {
+    urgentThreats.push({ b: { x: m.x, y: m.y }, pts: [{ x: m.x, y: m.y }], minD: 20 });
+  }
+}
+
+if (urgentThreats.length > 0) {
+  // 评估 6 种机动动作，选出离所有危险弹道最远且不撞墙的方案
+  const candidates = [
+    { f: 1, t: 0 }, { f: -1, t: 0 },
+    { f: 1, t: 1 }, { f: 1, t: -1 },
+    { f: -1, t: 1 }, { f: -1, t: -1 }
+  ];
+  let bestCand = candidates[0];
+  let bestScore = -Infinity;
+  for (const c of candidates) {
+    const simAng = me.angle + c.t * 0.55;
+    const spd = c.f >= 0 ? 148 : 105;
+    const sx = me.x + Math.cos(simAng) * c.f * spd * 0.24;
+    const sy = me.y + Math.sin(simAng) * c.f * spd * 0.24;
+    const wallHit = api.raycast(me.x, me.y, Math.atan2(sy - me.y, sx - me.x), 38);
+    let score = (wallHit.hit && wallHit.dist < 30) ? -200 : 0;
+    let worstD = Infinity;
+    for (const th of urgentThreats) {
+      for (const pt of th.pts) {
+        const d = api.dist(sx, sy, pt.x, pt.y);
+        if (d < worstD) worstD = d;
+      }
+    }
+    score += worstD;
+    if (score > bestScore) { bestScore = score; bestCand = c; }
+  }
+  return { forward: bestCand.f, turn: bestCand.t, shoot: false };
+}
+
+// 2. 选择最近敌人并计算移动提前量
+let target = enemies[0];
+let minDist = Infinity;
+for (const e of enemies) {
+  const d = api.dist(me.x, me.y, e.x, e.y);
+  if (d < minDist) { minDist = d; target = e; }
+}
+
+const leadTime = me.powerup === 'laser' ? 0 : Math.min(0.42, minDist / 300);
+const predX = target.x + target.vx * leadTime;
+const predY = target.y + target.vy * leadTime;
+
+// 如果持有追踪导弹或地雷，果断释放
+if (me.powerup === 'homing' && me.cooldown <= 0) {
+  const front = api.raycast(me.x, me.y, me.angle, 40);
+  if (!front.hit || front.dist > 34) {
+    return { forward: 0.3, turn: 0, shoot: true };
+  }
+}
+if (me.powerup === 'mine' && me.cooldown <= 0 && minDist < 190) {
+  return { forward: 1, turn: 0, shoot: true };
+}
+
+// 3. 精准直射 / 1 次墙壁反弹绝杀（优先预判点，不行再打当前位置）
+let shot = api.findRicochetShot(predX, predY);
+if (!shot) shot = api.findRicochetShot(target.x, target.y);
+
+if (shot && me.cooldown <= 0 && (me.ammo > 0 || me.powerup)) {
+  const diff = api.angleDiff(shot.angle);
+  const col = shot.bounces === 0 ? '#10b981' : '#f59e0b';
+  if (shot.bounces === 1) {
+    api.drawLine(me.x, me.y, shot.hitWallX, shot.hitWallY, col);
+    api.drawLine(shot.hitWallX, shot.hitWallY, target.x, target.y, col);
+  } else {
+    api.drawLine(me.x, me.y, target.x, target.y, col);
+  }
+
+  // 防贴墙自杀检测
+  const muzzleWall = api.raycast(me.x, me.y, me.angle, 34);
+  const safeWall = !muzzleWall.hit || muzzleWall.dist > 28 || me.powerup === 'laser';
+  const aimTol = me.powerup === 'shotgun' ? 0.16 : 0.068;
+
+  if (Math.abs(diff) < aimTol && safeWall) {
+    return { forward: minDist < 95 ? -0.4 : 0, turn: diff * 4.5, shoot: true };
+  }
+  if (Math.abs(diff) < 1.05) {
+    return { forward: minDist < 105 ? -0.45 : 0.15, turn: Math.max(-1, Math.min(1, diff * 5)), shoot: false };
+  }
+}
+
+// 4. 智能道具抢夺 + 平滑切角迷宫寻路
+let goal = { x: target.x, y: target.y };
+if (powerups.length > 0 && !me.powerup) {
+  let bestP = null, bestPD = 280;
+  for (const p of powerups) {
+    const d = api.dist(me.x, me.y, p.x, p.y);
+    if (d < bestPD) { bestPD = d; bestP = p; }
+  }
+  if (bestP) goal = bestP;
+}
+
+const path = api.findPath(goal.x, goal.y);
+// 切角优化：如果能直接看到第二个航点，直接朝它走更丝滑
+let wp = path[0] || goal;
+if (path.length >= 2 && api.hasLineOfSight(me.x, me.y, path[1].x, path[1].y)) {
+  wp = path[1];
+}
+api.drawLine(me.x, me.y, wp.x, wp.y, '#38bdf8');
+
+// 防卡墙检测
+if (memory.lastX !== undefined) {
+  const moved = api.dist(me.x, me.y, memory.lastX, memory.lastY);
+  memory.stuck = moved < 0.4 ? (memory.stuck || 0) + 1 : 0;
+}
+memory.lastX = me.x; memory.lastY = me.y;
+if (memory.stuck > 18) {
+  return { forward: -0.9, turn: 1, shoot: false };
+}
+
+const moveDiff = api.angleDiff(api.angleTo(wp.x, wp.y));
+return {
+  forward: Math.abs(moveDiff) < 0.72 ? 1 : (Math.abs(moveDiff) > 2.35 ? -0.75 : 0.25),
+  turn: Math.max(-1, Math.min(1, moveDiff * 3.8)),
+  shoot: false
+};`
+    },
     {
       id: 'builtin_ricochet',
       name: '🎯 几何大师 (反弹预判)',
@@ -500,73 +808,44 @@
 const { me, enemies, bullets, powerups } = state;
 if (enemies.length === 0) return { forward: 0, turn: 0, shoot: false };
 
-// 1. 检测最危险的来袭子弹
 let dangerBullet = null;
 let minThreatDist = 115;
 for (const b of bullets) {
   if (b.isMine && b.age < 0.35) continue;
   const dx = me.x - b.x, dy = me.y - b.y;
   const d = Math.hypot(dx, dy);
-  const dot = dx * b.vx + dy * b.vy;
-  if (d < minThreatDist && dot > 0) {
-    minThreatDist = d;
-    dangerBullet = b;
+  if (d < minThreatDist && dx * b.vx + dy * b.vy > 0) {
+    minThreatDist = d; dangerBullet = b;
   }
 }
 
-// 2. 寻找最近敌人
-let target = enemies[0];
-let bestDist = Infinity;
+let target = enemies[0], bestDist = Infinity;
 for (const e of enemies) {
   const d = api.dist(me.x, me.y, e.x, e.y);
   if (d < bestDist) { bestDist = d; target = e; }
 }
 
-// 3. 如果有致命子弹靠近，垂直侧移闪避
 if (dangerBullet) {
-  const bAngle = Math.atan2(dangerBullet.vy, dangerBullet.vx);
-  const dodgeAngle = bAngle + Math.PI / 2;
+  const dodgeAngle = Math.atan2(dangerBullet.vy, dangerBullet.vx) + Math.PI / 2;
   const diff = api.angleDiff(dodgeAngle);
   api.drawCircle(dangerBullet.x, dangerBullet.y, 14, '#ef4444');
-  return {
-    forward: Math.abs(diff) < 1.2 ? 1 : -1,
-    turn: Math.max(-1, Math.min(1, diff * 3.5)),
-    shoot: false
-  };
+  return { forward: Math.abs(diff) < 1.2 ? 1 : -1, turn: Math.max(-1, Math.min(1, diff * 3.5)), shoot: false };
 }
 
-// 4. 尝试直射或 1 次墙壁反弹射击
 const shot = api.findRicochetShot(target.x, target.y);
 if (shot && me.cooldown <= 0) {
   const diff = api.angleDiff(shot.angle);
-  if (shot.bounces === 1) {
-    api.drawLine(me.x, me.y, shot.hitWallX, shot.hitWallY, '#f59e0b');
-    api.drawLine(shot.hitWallX, shot.hitWallY, target.x, target.y, '#f59e0b');
-  } else {
-    api.drawLine(me.x, me.y, target.x, target.y, '#10b981');
-  }
   const frontWall = api.raycast(me.x, me.y, me.angle, 30);
   const safeToFire = !frontWall.hit || frontWall.dist > 26 || me.powerup === 'laser';
-  if (Math.abs(diff) < 0.085 && safeToFire) {
-    return { forward: 0, turn: diff * 4, shoot: true };
-  }
-  if (Math.abs(diff) < 0.9) {
-    return { forward: 0.15, turn: Math.max(-1, Math.min(1, diff * 4.5)), shoot: false };
-  }
+  if (Math.abs(diff) < 0.085 && safeToFire) return { forward: 0, turn: diff * 4, shoot: true };
+  if (Math.abs(diff) < 0.9) return { forward: 0.15, turn: Math.max(-1, Math.min(1, diff * 4.5)), shoot: false };
 }
 
-// 5. 顺路捡道具或沿迷宫寻路追击
 let goal = { x: target.x, y: target.y };
-if (powerups.length > 0 && !me.powerup) {
-  const p = powerups[0];
-  if (api.dist(me.x, me.y, p.x, p.y) < 260) goal = p;
-}
-
+if (powerups.length > 0 && !me.powerup && api.dist(me.x, me.y, powerups[0].x, powerups[0].y) < 260) goal = powerups[0];
 const path = api.findPath(goal.x, goal.y);
 const wp = path.length > 0 ? path[0] : goal;
-api.drawLine(me.x, me.y, wp.x, wp.y, '#38bdf8');
 const moveDiff = api.angleDiff(api.angleTo(wp.x, wp.y));
-
 return {
   forward: Math.abs(moveDiff) < 0.7 ? 1 : (Math.abs(moveDiff) > 2.3 ? -0.6 : 0.25),
   turn: Math.max(-1, Math.min(1, moveDiff * 3.2)),
@@ -580,44 +859,26 @@ return {
       code: `// 激进猎手：高速迷宫寻路贴近对手，看到直线就猛烈开火
 const { me, enemies, powerups } = state;
 if (enemies.length === 0) return { forward: 0, turn: 0, shoot: false };
-
-let target = enemies[0];
-let minD = Infinity;
+let target = enemies[0], minD = Infinity;
 for (const e of enemies) {
   const d = api.dist(me.x, me.y, e.x, e.y);
   if (d < minD) { minD = d; target = e; }
 }
-
-const hasLOS = api.hasLineOfSight(me.x, me.y, target.x, target.y);
-if (hasLOS) {
-  const aimAngle = api.angleTo(target.x, target.y);
-  const diff = api.angleDiff(aimAngle);
-  api.drawLine(me.x, me.y, target.x, target.y, '#ef4444');
+if (api.hasLineOfSight(me.x, me.y, target.x, target.y)) {
+  const diff = api.angleDiff(api.angleTo(target.x, target.y));
   const wallCheck = api.raycast(me.x, me.y, me.angle, 26);
-  const canFire = Math.abs(diff) < 0.14 && (!wallCheck.hit || wallCheck.dist > 22);
   return {
     forward: minD > 130 ? 0.85 : (minD < 80 ? -0.5 : 0.1),
     turn: Math.max(-1, Math.min(1, diff * 4)),
-    shoot: canFire
+    shoot: Math.abs(diff) < 0.14 && (!wallCheck.hit || wallCheck.dist > 22)
   };
 }
-
 let dest = target;
-if (powerups.length > 0 && !me.powerup) {
-  for (const p of powerups) {
-    if (api.dist(me.x, me.y, p.x, p.y) < 180) { dest = p; break; }
-  }
-}
+if (powerups.length > 0 && !me.powerup && api.dist(me.x, me.y, powerups[0].x, powerups[0].y) < 180) dest = powerups[0];
 const path = api.findPath(dest.x, dest.y);
 const next = path[0] || dest;
-api.drawLine(me.x, me.y, next.x, next.y, '#f97316');
 const diff = api.angleDiff(api.angleTo(next.x, next.y));
-
-return {
-  forward: Math.abs(diff) < 0.85 ? 1 : 0.15,
-  turn: Math.max(-1, Math.min(1, diff * 3.5)),
-  shoot: false
-};`
+return { forward: Math.abs(diff) < 0.85 ? 1 : 0.15, turn: Math.max(-1, Math.min(1, diff * 3.5)), shoot: false };`
     },
     {
       id: 'builtin_tactician',
@@ -626,54 +887,33 @@ return {
       code: `// 游击防卫者：高度重视安全，主动拉扯距离并抢夺护盾/激光
 const { me, enemies, bullets, powerups } = state;
 if (enemies.length === 0) return { forward: 0, turn: 0, shoot: false };
-
-// 强力躲弹
 for (const b of bullets) {
   if (b.isMine && b.age < 0.3) continue;
   const d = api.dist(me.x, me.y, b.x, b.y);
-  const approach = (me.x - b.x) * b.vx + (me.y - b.y) * b.vy;
-  if (d < 135 && approach > 0) {
+  if (d < 135 && (me.x - b.x) * b.vx + (me.y - b.y) * b.vy > 0) {
     const away = Math.atan2(me.y - b.y, me.x - b.x);
     const perp = Math.atan2(b.vy, b.vx) + Math.PI / 2;
     const evade = (api.angleDiff(perp) > 0 ? perp : perp - Math.PI);
     const diff = api.angleDiff(d < 65 ? away : evade);
-    api.drawCircle(b.x, b.y, 16, '#a855f7');
-    return {
-      forward: Math.abs(diff) < 1.3 ? 1 : -1,
-      turn: Math.max(-1, Math.min(1, diff * 4)),
-      shoot: false
-    };
+    return { forward: Math.abs(diff) < 1.3 ? 1 : -1, turn: Math.max(-1, Math.min(1, diff * 4)), shoot: false };
   }
 }
-
 const target = enemies[0];
 const d = api.dist(me.x, me.y, target.x, target.y);
-
-// 有直线视野就打，保持中距离拉扯
 if (api.hasLineOfSight(me.x, me.y, target.x, target.y)) {
   const diff = api.angleDiff(api.angleTo(target.x, target.y));
   const front = api.raycast(me.x, me.y, me.angle, 32);
-  const safe = !front.hit || front.dist > 28;
   return {
     forward: d < 160 ? -0.7 : (d > 260 ? 0.6 : 0),
     turn: Math.max(-1, Math.min(1, diff * 4.2)),
-    shoot: Math.abs(diff) < 0.1 && safe
+    shoot: Math.abs(diff) < 0.1 && (!front.hit || front.dist > 28)
   };
 }
-
-// 优先抢道具
-let goal = target;
-if (powerups.length > 0 && !me.powerup) {
-  goal = powerups[0];
-}
+let goal = (powerups.length > 0 && !me.powerup) ? powerups[0] : target;
 const path = api.findPath(goal.x, goal.y);
 const wp = path[0] || goal;
 const diff = api.angleDiff(api.angleTo(wp.x, wp.y));
-return {
-  forward: Math.abs(diff) < 0.7 ? 0.9 : 0.1,
-  turn: Math.max(-1, Math.min(1, diff * 3.2)),
-  shoot: false
-};`
+return { forward: Math.abs(diff) < 0.7 ? 0.9 : 0.1, turn: Math.max(-1, Math.min(1, diff * 3.2)), shoot: false };`
     },
     {
       id: 'builtin_rookie',
@@ -682,53 +922,37 @@ return {
       code: `// 巡逻新兵：简单的射线避障 + 发现敌人开火，适合作为你的第一个练手对手
 const { me, enemies } = state;
 if (enemies.length === 0) return { forward: 0, turn: 0, shoot: false };
-
 const target = enemies[0];
 if (api.hasLineOfSight(me.x, me.y, target.x, target.y)) {
   const diff = api.angleDiff(api.angleTo(target.x, target.y));
-  return {
-    forward: 0.3,
-    turn: Math.max(-1, Math.min(1, diff * 2.5)),
-    shoot: Math.abs(diff) < 0.18 && me.ammo > 2
-  };
+  return { forward: 0.3, turn: Math.max(-1, Math.min(1, diff * 2.5)), shoot: Math.abs(diff) < 0.18 && me.ammo > 2 };
 }
-
-// 用三根射线探测前方墙壁
 const front = api.raycast(me.x, me.y, me.angle, 60);
 const left = api.raycast(me.x, me.y, me.angle - 0.6, 70);
 const right = api.raycast(me.x, me.y, me.angle + 0.6, 70);
-
-if (front.hit && front.dist < 42) {
-  return { forward: -0.2, turn: left.dist > right.dist ? -1 : 1, shoot: false };
-}
-return {
-  forward: 0.75,
-  turn: (right.dist - left.dist) * 0.015,
-  shoot: false
-};`
+if (front.hit && front.dist < 42) return { forward: -0.2, turn: left.dist > right.dist ? -1 : 1, shoot: false };
+return { forward: 0.75, turn: (right.dist - left.dist) * 0.015, shoot: false };`
     }
   ];
 
   const DEFAULT_CUSTOM_AI_CODE = `// 欢迎编写你的专属坦克 AI！
-// state: { me, enemies, bullets, powerups, walls, map, memory, dt, time }
-// api:   { dist, angleTo, angleDiff, hasLineOfSight, raycast, findPath, findRicochetShot, drawLine, drawCircle }
+// 你可以在这里用 api.setColor('#颜色') 或返回值里的 color 自己选坦克颜色
+api.setColor('#10b981');
 
-const { me, enemies, bullets } = state;
+const { me, enemies } = state;
 if (enemies.length === 0) return { forward: 0, turn: 0, shoot: false };
 
 // 找到最近的敌人
-let target = enemies[0];
-let minDist = Infinity;
+let target = enemies[0], minDist = Infinity;
 for (const e of enemies) {
   const d = api.dist(me.x, me.y, e.x, e.y);
   if (d < minDist) { minDist = d; target = e; }
 }
 
-// 1. 如果能直射或 1 次反弹命中，就瞄准开火
+// 1. 直射或 1 次墙壁反弹瞄准开火
 const shot = api.findRicochetShot(target.x, target.y);
 if (shot) {
   const diff = api.angleDiff(shot.angle);
-  api.drawLine(me.x, me.y, target.x, target.y, '#22c55e');
   const wallAhead = api.raycast(me.x, me.y, me.angle, 28);
   const safe = !wallAhead.hit || wallAhead.dist > 24;
   return {
@@ -741,52 +965,50 @@ if (shot) {
 // 2. 否则用 BFS 迷宫寻路追击敌人
 const path = api.findPath(target.x, target.y);
 const wp = path[0] || target;
-api.drawLine(me.x, me.y, wp.x, wp.y, '#38bdf8');
 const diff = api.angleDiff(api.angleTo(wp.x, wp.y));
-
 return {
   forward: Math.abs(diff) < 0.8 ? 1 : 0.15,
   turn: Math.max(-1, Math.min(1, diff * 3.5)),
   shoot: false
 };`;
 
-  const STORAGE_KEY = 'tank_trouble_custom_ais_v1';
+  const STORAGE_AI_KEY = 'tank_trouble_custom_ais_v1';
+  const STORAGE_MAP_KEY = 'tank_trouble_custom_maps_v1';
 
   function loadCustomAIs() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(STORAGE_AI_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed) && parsed.length > 0) return parsed;
       }
     } catch (_) {}
-    return [
-      {
-        id: 'custom_starter_1',
-        name: '⭐ 我的第一个 AI',
-        builtin: false,
-        code: DEFAULT_CUSTOM_AI_CODE
-      }
-    ];
+    return [{ id: 'custom_starter_1', name: '⭐ 我的第一个 AI', builtin: false, code: DEFAULT_CUSTOM_AI_CODE }];
+  }
+  function saveCustomAIs(list) {
+    try { localStorage.setItem(STORAGE_AI_KEY, JSON.stringify(list)); } catch (_) {}
   }
 
-  function saveCustomAIs(list) {
+  function loadCustomMaps() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      const raw = localStorage.getItem(STORAGE_MAP_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      }
     } catch (_) {}
+    return [];
+  }
+  function saveCustomMaps(list) {
+    try { localStorage.setItem(STORAGE_MAP_KEY, JSON.stringify(list)); } catch (_) {}
   }
 
   let customAIs = loadCustomAIs();
-  const compiledAICache = new Map(); // id -> { fn, error }
+  let customMaps = loadCustomMaps();
+  const compiledAICache = new Map();
 
-  function getAllAIs() {
-    return [...customAIs, ...BUILTIN_AIS];
-  }
-
-  function findAIById(id) {
-    return getAllAIs().find(a => a.id === id) || BUILTIN_AIS[0];
-  }
-
+  function getAllAIs() { return [...customAIs, ...BUILTIN_AIS]; }
+  function findAIById(id) { return getAllAIs().find(a => a.id === id) || BUILTIN_AIS[0]; }
   function compileAI(aiObj) {
     try {
       const fn = new Function('state', 'api', aiObj.code);
@@ -798,15 +1020,13 @@ return {
       return { ok: false, error: msg };
     }
   }
-
-  // Pre-compile all AIs
   getAllAIs().forEach(compileAI);
 
   /* =========================================================================
-   * 3. MAZE GENERATOR (Classic Tank Trouble: DFS + Loops)
+   * 3. MAZE ENGINE (RANDOM + CUSTOM GRID SUPPORT)
    * ========================================================================= */
   class Maze {
-    constructor(cols, rows, cellSize) {
+    constructor(cols, rows, cellSize, customGrid = null) {
       this.cols = cols;
       this.rows = rows;
       this.cellSize = cellSize;
@@ -814,18 +1034,19 @@ return {
       this.height = rows * cellSize;
       this.grid = [];
       this.walls = [];
-      this.generate();
+      if (customGrid) {
+        this.grid = customGrid.map(row => row.map(c => ({ ...c })));
+        this.rebuildWalls();
+      } else {
+        this.generate();
+      }
     }
 
     generate() {
-      const { cols, rows, cellSize } = this;
+      const { cols, rows } = this;
       this.grid = Array.from({ length: rows }, () =>
-        Array.from({ length: cols }, () => ({
-          top: true, right: true, bottom: true, left: true, visited: false
-        }))
+        Array.from({ length: cols }, () => ({ top: true, right: true, bottom: true, left: true, visited: false }))
       );
-
-      // Randomized DFS
       const stack = [];
       const startR = Math.floor(Math.random() * rows);
       const startC = Math.floor(Math.random() * cols);
@@ -842,16 +1063,16 @@ return {
       while (stack.length > 0) {
         const [r, c] = stack[stack.length - 1];
         const neighbors = [];
-        for (const [dr, dc, wallA, wallB] of dirs) {
+        for (const [dr, dc, wA, wB] of dirs) {
           const nr = r + dr, nc = c + dc;
           if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && !this.grid[nr][nc].visited) {
-            neighbors.push([nr, nc, wallA, wallB]);
+            neighbors.push([nr, nc, wA, wB]);
           }
         }
         if (neighbors.length > 0) {
-          const [nr, nc, wallA, wallB] = neighbors[Math.floor(Math.random() * neighbors.length)];
-          this.grid[r][c][wallA] = false;
-          this.grid[nr][nc][wallB] = false;
+          const [nr, nc, wA, wB] = neighbors[Math.floor(Math.random() * neighbors.length)];
+          this.grid[r][c][wA] = false;
+          this.grid[nr][nc][wB] = false;
           this.grid[nr][nc].visited = true;
           stack.push([nr, nc]);
         } else {
@@ -859,26 +1080,25 @@ return {
         }
       }
 
-      // Open ~18% of remaining internal walls to create Tank Trouble style loops & flank routes
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
           if (c < cols - 1 && this.grid[r][c].right && Math.random() < 0.18) {
-            this.grid[r][c].right = false;
-            this.grid[r][c + 1].left = false;
+            this.grid[r][c].right = false; this.grid[r][c + 1].left = false;
           }
           if (r < rows - 1 && this.grid[r][c].bottom && Math.random() < 0.18) {
-            this.grid[r][c].bottom = false;
-            this.grid[r + 1][c].top = false;
+            this.grid[r][c].bottom = false; this.grid[r + 1][c].top = false;
           }
         }
       }
+      this.rebuildWalls();
+    }
 
-      // Build wall segments (deduplicated)
+    rebuildWalls() {
+      const { cols, rows, cellSize } = this;
       this.walls = [];
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
-          const x = c * cellSize;
-          const y = r * cellSize;
+          const x = c * cellSize, y = r * cellSize;
           const cell = this.grid[r][c];
           if (r === 0 && cell.top) this.walls.push({ x1: x, y1: y, x2: x + cellSize, y2: y, horiz: true });
           if (c === 0 && cell.left) this.walls.push({ x1: x, y1: y, x2: x, y2: y + cellSize, horiz: false });
@@ -894,7 +1114,6 @@ return {
       const sr = Math.max(0, Math.min(rows - 1, Math.floor(y1 / cellSize)));
       const ec = Math.max(0, Math.min(cols - 1, Math.floor(x2 / cellSize)));
       const er = Math.max(0, Math.min(rows - 1, Math.floor(y2 / cellSize)));
-
       if (sc === ec && sr === er) return [{ x: x2, y: y2 }];
 
       const visited = new Uint8Array(rows * cols);
@@ -907,32 +1126,22 @@ return {
       while (head < queue.length) {
         const idx = queue[head++];
         if (idx === targetIdx) break;
-        const r = Math.floor(idx / cols);
-        const c = idx % cols;
+        const r = Math.floor(idx / cols), c = idx % cols;
         const cell = grid[r][c];
-
         const moves = [];
         if (!cell.top && r > 0) moves.push((r - 1) * cols + c);
         if (!cell.right && c < cols - 1) moves.push(r * cols + (c + 1));
         if (!cell.bottom && r < rows - 1) moves.push((r + 1) * cols + c);
         if (!cell.left && c > 0) moves.push(r * cols + (c - 1));
-
         for (const next of moves) {
-          if (!visited[next]) {
-            visited[next] = 1;
-            parent[next] = idx;
-            queue.push(next);
-          }
+          if (!visited[next]) { visited[next] = 1; parent[next] = idx; queue.push(next); }
         }
       }
-
       if (!visited[targetIdx]) return [{ x: x2, y: y2 }];
       const path = [];
       let cur = targetIdx;
       while (cur !== -1 && cur !== sr * cols + sc) {
-        const r = Math.floor(cur / cols);
-        const c = cur % cols;
-        path.push({ x: (c + 0.5) * cellSize, y: (r + 0.5) * cellSize });
+        path.push({ x: ((cur % cols) + 0.5) * cellSize, y: (Math.floor(cur / cols) + 0.5) * cellSize });
         cur = parent[cur];
       }
       path.reverse();
@@ -942,7 +1151,7 @@ return {
   }
 
   /* =========================================================================
-   * 4. GEOMETRY & RAYCASTING HELPERS
+   * 4. GEOMETRY, RAYCASTING & BULLET PREDICTION
    * ========================================================================= */
   function normalizeAngle(a) {
     while (a > Math.PI) a -= Math.PI * 2;
@@ -951,48 +1160,30 @@ return {
   }
 
   function raySegmentIntersect(rx, ry, rdx, rdy, x1, y1, x2, y2) {
-    const sx = x2 - x1;
-    const sy = y2 - y1;
+    const sx = x2 - x1, sy = y2 - y1;
     const denom = rdx * sy - rdy * sx;
     if (Math.abs(denom) < 1e-8) return null;
-    const qpx = x1 - rx;
-    const qpy = y1 - ry;
+    const qpx = x1 - rx, qpy = y1 - ry;
     const t = (qpx * sy - qpy * sx) / denom;
     const u = (qpx * rdy - qpy * rdx) / denom;
-    if (t >= 0.001 && u >= -0.001 && u <= 1.001) {
-      return { t, x: rx + rdx * t, y: ry + rdy * t };
-    }
+    if (t >= 0.001 && u >= -0.001 && u <= 1.001) return { t, x: rx + rdx * t, y: ry + rdy * t };
     return null;
   }
 
   function raycastWalls(walls, x, y, angle, maxDist = 1200) {
-    const dx = Math.cos(angle);
-    const dy = Math.sin(angle);
-    let bestT = maxDist;
-    let hitWall = null;
-    let hx = x + dx * maxDist;
-    let hy = y + dy * maxDist;
-
+    const dx = Math.cos(angle), dy = Math.sin(angle);
+    let bestT = maxDist, hitWall = null, hx = x + dx * maxDist, hy = y + dy * maxDist;
     for (let i = 0; i < walls.length; i++) {
       const w = walls[i];
       const res = raySegmentIntersect(x, y, dx, dy, w.x1, w.y1, w.x2, w.y2);
-      if (res && res.t < bestT) {
-        bestT = res.t;
-        hx = res.x;
-        hy = res.y;
-        hitWall = w;
-      }
+      if (res && res.t < bestT) { bestT = res.t; hx = res.x; hy = res.y; hitWall = w; }
     }
     if (!hitWall) return { hit: false, x: hx, y: hy, dist: maxDist, nx: 0, ny: 0 };
-    const nx = hitWall.horiz ? 0 : (dx > 0 ? -1 : 1);
-    const ny = hitWall.horiz ? (dy > 0 ? -1 : 1) : 0;
-    return { hit: true, x: hx, y: hy, dist: bestT, nx, ny, wall: hitWall };
+    return { hit: true, x: hx, y: hy, dist: bestT, nx: hitWall.horiz ? 0 : (dx > 0 ? -1 : 1), ny: hitWall.horiz ? (dy > 0 ? -1 : 1) : 0, wall: hitWall };
   }
 
   function hasLineOfSight(walls, x1, y1, x2, y2) {
-    const dx = x2 - x1;
-    const dy = y2 - y1;
-    const dist = Math.hypot(dx, dy);
+    const dx = x2 - x1, dy = y2 - y1, dist = Math.hypot(dx, dy);
     if (dist < 1e-4) return true;
     const r = raycastWalls(walls, x1, y1, Math.atan2(dy, dx), dist);
     return !r.hit || r.dist >= dist - 2;
@@ -1002,28 +1193,17 @@ return {
     if (hasLineOfSight(walls, mx, my, tx, ty)) {
       return { angle: Math.atan2(ty - my, tx - mx), bounces: 0, hitWallX: tx, hitWallY: ty };
     }
-    // Check 1-bounce exact mirror reflection across every wall
-    let best = null;
-    let bestDist = Infinity;
+    let best = null, bestDist = Infinity;
     for (let i = 0; i < walls.length; i++) {
       const w = walls[i];
-      let rx = tx, ry = ty;
-      if (w.horiz) {
-        ry = 2 * w.y1 - ty;
-      } else {
-        rx = 2 * w.x1 - tx;
-      }
+      const rx = w.horiz ? tx : 2 * w.x1 - tx;
+      const ry = w.horiz ? 2 * w.y1 - ty : ty;
       const angle = Math.atan2(ry - my, rx - mx);
       const totalDist = Math.hypot(rx - mx, ry - my);
       if (totalDist > 750 || totalDist >= bestDist) continue;
-
       const hit1 = raycastWalls(walls, mx, my, angle, totalDist);
       if (!hit1.hit || hit1.wall !== w) continue;
-
-      // Verify segment from hit1 to target is clear
-      const bx = hit1.x + hit1.nx * 1.5;
-      const by = hit1.y + hit1.ny * 1.5;
-      if (hasLineOfSight(walls, bx, by, tx, ty)) {
+      if (hasLineOfSight(walls, hit1.x + hit1.nx * 1.5, hit1.y + hit1.ny * 1.5, tx, ty)) {
         bestDist = totalDist;
         best = { angle, bounces: 1, hitWallX: hit1.x, hitWallY: hit1.y };
       }
@@ -1032,67 +1212,94 @@ return {
   }
 
   function distPointToSegment(px, py, x1, y1, x2, y2) {
-    const dx = x2 - x1, dy = y2 - y1;
-    const lenSq = dx * dx + dy * dy;
-    let t = lenSq > 0 ? ((px - x1) * dx + (py - y1) * dy) / lenSq : 0;
-    t = Math.max(0, Math.min(1, t));
+    const dx = x2 - x1, dy = y2 - y1, lenSq = dx * dx + dy * dy;
+    const t = Math.max(0, Math.min(1, lenSq > 0 ? ((px - x1) * dx + (py - y1) * dy) / lenSq : 0));
     const cx = x1 + t * dx, cy = y1 + t * dy;
     return { dist: Math.hypot(px - cx, py - cy), cx, cy };
   }
 
+  function predictBulletTrajectory(walls, b, seconds = 0.6) {
+    const pts = [];
+    let x = b.x, y = b.y, vx = b.vx, vy = b.vy;
+    const dt = 0.04;
+    const steps = Math.max(1, Math.min(25, Math.ceil(seconds / dt)));
+    const hitR = 3.5 + WALL_HALF_THICK;
+    for (let i = 0; i < steps; i++) {
+      x += vx * dt; y += vy * dt;
+      for (let wIdx = 0; wIdx < walls.length; wIdx++) {
+        const w = walls[wIdx];
+        const { dist, cx, cy } = distPointToSegment(x, y, w.x1, w.y1, w.x2, w.y2);
+        if (dist < hitR) {
+          const dx = x - cx, dy = y - cy;
+          if (Math.abs(dx) > Math.abs(dy)) { vx = -vx; x = cx + (dx >= 0 ? hitR : -hitR); }
+          else { vy = -vy; y = cy + (dy >= 0 ? hitR : -hitR); }
+          break;
+        }
+      }
+      pts.push({ x, y });
+    }
+    return pts;
+  }
+
   /* =========================================================================
-   * 5. GAME ENGINE
+   * 5. GAME ENGINE & 7 CLASSIC TANK TROUBLE POWER-UPS
    * ========================================================================= */
-  const TANK_PALETTE = [
-    { name: '红方', color: '#ef4444', dark: '#991b1b', light: '#fca5a5', badge: 'bg-rose-500' },
-    { name: '蓝方', color: '#3b82f6', dark: '#1e40af', light: '#93c5fd', badge: 'bg-sky-500' },
-    { name: '绿方', color: '#10b981', dark: '#065f46', light: '#6ee7b7', badge: 'bg-emerald-500' },
-    { name: '黄方', color: '#f59e0b', dark: '#92400e', light: '#fde68a', badge: 'bg-amber-500' }
-  ];
+  const SLOT_NAMES = ['1 号坦克', '2 号坦克', '3 号坦克', '4 号坦克'];
 
   const POWERUP_TYPES = [
     { type: 'laser', label: '激光', color: '#ec4899', icon: '⚡' },
-    { type: 'shotgun', label: '散弹', color: '#f97316', icon: '💥' },
+    { type: 'homing', label: '追踪导弹', color: '#ef4444', icon: '🚀' },
+    { type: 'frag', label: '破片弹', color: '#f97316', icon: '💣' },
+    { type: 'shotgun', label: '散弹', color: '#ea580c', icon: '💥' },
     { type: 'gatling', label: '加特林', color: '#eab308', icon: '🔫' },
+    { type: 'mine', label: '隐形地雷', color: '#64748b', icon: '🧲' },
     { type: 'shield', label: '护盾', color: '#06b6d4', icon: '🛡️' }
   ];
 
   const MAP_SIZES = {
+    tiny: { cols: 5, rows: 4, cellSize: 90 },
     small: { cols: 7, rows: 5, cellSize: 82 },
     medium: { cols: 9, rows: 6, cellSize: 76 },
-    large: { cols: 11, rows: 7, cellSize: 70 }
+    large: { cols: 11, rows: 7, cellSize: 70 },
+    huge: { cols: 13, rows: 8, cellSize: 64 }
   };
 
   const state = {
     tankCount: 2,
     slots: [
-      { controller: 'human1', score: 0 },
-      { controller: 'builtin_ricochet', score: 0 },
-      { controller: 'builtin_hunter', score: 0 },
-      { controller: 'builtin_tactician', score: 0 }
+      { controller: 'human1', score: 0, color: '#e11d48' },
+      { controller: 'builtin_apex', score: 0, color: '#2563eb' },
+      { controller: 'builtin_hunter', score: 0, color: '#10b981' },
+      { controller: 'builtin_tactician', score: 0, color: '#f59e0b' }
     ],
+    mapSource: 'random', // 'random' | custom map id
     mapSizeKey: 'medium',
     speedMultiplier: 1,
     enablePowerups: true,
     showDebug: false,
-    paused: false,
+    paused: true, // Starts paused on Lobby until user enters Arena!
+    matchStarted: false,
     roundNumber: 1,
     roundOverTimer: 0,
     roundEnded: false,
     roundTime: 0,
-    powerupSpawnTimer: 4,
+    powerupSpawnTimer: 3.5,
     maze: null,
     tanks: [],
     bullets: [],
+    mines: [],
     powerups: [],
     particles: [],
     lasers: [],
     scorchMarks: [],
+    treadMarks: [],
     debugDraws: []
   };
 
   const keys = new Set();
   const touchKeys = { up: false, down: false, left: false, right: false, shoot: false };
+  const joyState = { active: false, pointerId: null, dx: 0, dy: 0, mag: 0, angle: 0 };
+  let touchControlMode = 'joystick';
 
   const WALL_HALF_THICK = 3.5;
   const TANK_RADIUS = 14.5;
@@ -1102,46 +1309,51 @@ return {
   const BULLET_SPEED = 275;
   const BULLET_LIFETIME = 7.5;
 
+  function buildActiveMaze() {
+    if (state.mapSource !== 'random') {
+      const cmap = customMaps.find(m => m.id === state.mapSource);
+      if (cmap) {
+        const cs = cmap.cols <= 5 ? 90 : (cmap.cols <= 7 ? 82 : (cmap.cols <= 9 ? 76 : (cmap.cols <= 11 ? 70 : 64)));
+        return new Maze(cmap.cols, cmap.rows, cs, cmap.grid);
+      }
+      state.mapSource = 'random';
+    }
+    const cfg = MAP_SIZES[state.mapSizeKey] || MAP_SIZES.medium;
+    return new Maze(cfg.cols, cfg.rows, cfg.cellSize);
+  }
+
   function initRound(resetScores = false) {
     if (resetScores) {
       state.slots.forEach(s => s.score = 0);
       state.roundNumber = 1;
     }
-    const cfg = MAP_SIZES[state.mapSizeKey];
-    state.maze = new Maze(cfg.cols, cfg.rows, cfg.cellSize);
+    state.maze = buildActiveMaze();
+    const { cols, rows, cellSize } = state.maze;
     state.bullets = [];
+    state.mines = [];
     state.powerups = [];
     state.particles = [];
     state.lasers = [];
     state.scorchMarks = [];
+    state.treadMarks = [];
     state.debugDraws = [];
     state.roundEnded = false;
     state.roundOverTimer = 0;
     state.roundTime = 0;
-    state.powerupSpawnTimer = 3.5;
+    state.powerupSpawnTimer = 3.2;
 
-    // Pick well-separated spawn cells
     const allCells = [];
-    for (let r = 0; r < cfg.rows; r++) {
-      for (let c = 0; c < cfg.cols; c++) {
-        allCells.push({ r, c });
-      }
-    }
-    // Shuffle
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) allCells.push({ r, c });
     for (let i = allCells.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [allCells[i], allCells[j]] = [allCells[j], allCells[i]];
     }
-
     const chosen = [];
     for (const cell of allCells) {
       if (chosen.length >= state.tankCount) break;
-      const ok = chosen.every(p => Math.hypot(p.r - cell.r, p.c - cell.c) >= 2.2);
-      if (ok) chosen.push(cell);
+      if (chosen.every(p => Math.hypot(p.r - cell.r, p.c - cell.c) >= 2.0)) chosen.push(cell);
     }
-    while (chosen.length < state.tankCount) {
-      chosen.push(allCells[chosen.length]);
-    }
+    while (chosen.length < state.tankCount) chosen.push(allCells[chosen.length]);
 
     state.tanks = [];
     for (let i = 0; i < state.tankCount; i++) {
@@ -1149,17 +1361,18 @@ return {
       state.tanks.push({
         id: i,
         alive: true,
-        x: (cell.c + 0.5) * cfg.cellSize,
-        y: (cell.r + 0.5) * cfg.cellSize,
+        x: (cell.c + 0.5) * cellSize,
+        y: (cell.r + 0.5) * cellSize,
         angle: Math.random() * Math.PI * 2,
-        vx: 0,
-        vy: 0,
+        vx: 0, vy: 0,
         radius: TANK_RADIUS,
+        color: state.slots[i].color,
+        recoil: 0,
+        treadDist: 0,
         cooldown: 0.25,
         maxAmmo: 5,
         powerup: null,
         powerupAmmo: 0,
-        gatlingBurst: 0,
         shield: 0,
         memory: {},
         prevShootPressed: false,
@@ -1176,9 +1389,7 @@ return {
 
   function getActiveBulletCount(tankId) {
     let n = 0;
-    for (const b of state.bullets) {
-      if (b.ownerId === tankId) n++;
-    }
+    for (const b of state.bullets) if (b.ownerId === tankId && b.kind === 'normal') n++;
     return n;
   }
 
@@ -1187,21 +1398,17 @@ return {
       const a = Math.random() * Math.PI * 2;
       const sp = (0.3 + Math.random() * 0.85) * speed;
       state.particles.push({
-        x, y,
-        vx: Math.cos(a) * sp,
-        vy: Math.sin(a) * sp,
-        life: 0.25 + Math.random() * 0.4,
-        maxLife: 0.65,
-        r: 2 + Math.random() * 3.5,
-        color
+        x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+        life: 0.25 + Math.random() * 0.4, maxLife: 0.65, r: 2 + Math.random() * 3.5, color
       });
     }
   }
 
   function fireTank(tank) {
-    const muzzleDist = tank.radius + 7;
+    const muzzleDist = tank.radius + 8;
     const mx = tank.x + Math.cos(tank.angle) * muzzleDist;
     const my = tank.y + Math.sin(tank.angle) * muzzleDist;
+    tank.recoil = 1;
 
     if (tank.powerup === 'laser') {
       fireLaser(tank);
@@ -1210,23 +1417,56 @@ return {
       return;
     }
 
+    if (tank.powerup === 'homing') {
+      sfx.play('missile');
+      state.bullets.push({
+        x: mx, y: my,
+        vx: Math.cos(tank.angle) * (BULLET_SPEED * 0.82),
+        vy: Math.sin(tank.angle) * (BULLET_SPEED * 0.82),
+        radius: 4.5, ownerId: tank.id, age: 0, lifetime: 8.5, bounces: 0,
+        kind: 'homing', color: '#dc2626', repathTimer: 0
+      });
+      spawnParticles(mx, my, '#f97316', 10, 90);
+      tank.powerup = null;
+      tank.cooldown = 0.5;
+      return;
+    }
+
+    if (tank.powerup === 'frag') {
+      sfx.play('shoot');
+      state.bullets.push({
+        x: mx, y: my,
+        vx: Math.cos(tank.angle) * (BULLET_SPEED * 0.9),
+        vy: Math.sin(tank.angle) * (BULLET_SPEED * 0.9),
+        radius: 5.5, ownerId: tank.id, age: 0, lifetime: 1.45, bounces: 0,
+        kind: 'frag', color: '#ea580c'
+      });
+      spawnParticles(mx, my, '#fb923c', 8, 90);
+      tank.powerup = null;
+      tank.cooldown = 0.45;
+      return;
+    }
+
+    if (tank.powerup === 'mine') {
+      sfx.play('mine');
+      state.mines.push({
+        x: tank.x, y: tank.y, ownerId: tank.id, age: 0, armed: false, radius: 11
+      });
+      tank.powerupAmmo--;
+      if (tank.powerupAmmo <= 0) tank.powerup = null;
+      tank.cooldown = 0.4;
+      return;
+    }
+
     if (tank.powerup === 'shotgun') {
       sfx.play('shoot');
-      const spread = [-0.22, -0.11, 0, 0.11, 0.22];
-      for (const offset of spread) {
-        const a = tank.angle + offset;
+      [-0.22, -0.11, 0, 0.11, 0.22].forEach(off => {
+        const a = tank.angle + off;
         state.bullets.push({
-          x: mx, y: my,
-          vx: Math.cos(a) * (BULLET_SPEED * 1.05),
-          vy: Math.sin(a) * (BULLET_SPEED * 1.05),
-          radius: 3,
-          ownerId: tank.id,
-          age: 0,
-          lifetime: 3.2,
-          bounces: 0,
-          color: '#ea580c'
+          x: mx, y: my, vx: Math.cos(a) * (BULLET_SPEED * 1.05), vy: Math.sin(a) * (BULLET_SPEED * 1.05),
+          radius: 3, ownerId: tank.id, age: 0, lifetime: 3.2, bounces: 0, kind: 'pellet', color: '#ea580c'
         });
-      }
+      });
       spawnParticles(mx, my, '#fb923c', 8, 90);
       tank.powerupAmmo--;
       if (tank.powerupAmmo <= 0) tank.powerup = null;
@@ -1236,42 +1476,40 @@ return {
 
     if (tank.powerup === 'gatling') {
       sfx.play('shoot');
-      const jitter = (Math.random() - 0.5) * 0.14;
-      const a = tank.angle + jitter;
+      const a = tank.angle + (Math.random() - 0.5) * 0.14;
       state.bullets.push({
-        x: mx, y: my,
-        vx: Math.cos(a) * (BULLET_SPEED * 1.15),
-        vy: Math.sin(a) * (BULLET_SPEED * 1.15),
-        radius: 2.6,
-        ownerId: tank.id,
-        age: 0,
-        lifetime: 3.5,
-        bounces: 0,
-        color: '#ca8a04'
+        x: mx, y: my, vx: Math.cos(a) * (BULLET_SPEED * 1.15), vy: Math.sin(a) * (BULLET_SPEED * 1.15),
+        radius: 2.6, ownerId: tank.id, age: 0, lifetime: 3.5, bounces: 0, kind: 'pellet', color: '#ca8a04'
       });
       spawnParticles(mx, my, '#facc15', 4, 70);
       tank.powerupAmmo--;
       if (tank.powerupAmmo <= 0) tank.powerup = null;
-      tank.cooldown = 0.085;
+      tank.cooldown = 0.08;
       return;
     }
 
-    // Standard ricochet shell
     if (getActiveBulletCount(tank.id) >= tank.maxAmmo) return;
     sfx.play('shoot');
     state.bullets.push({
-      x: mx, y: my,
-      vx: Math.cos(tank.angle) * BULLET_SPEED,
-      vy: Math.sin(tank.angle) * BULLET_SPEED,
-      radius: 3.5,
-      ownerId: tank.id,
-      age: 0,
-      lifetime: BULLET_LIFETIME,
-      bounces: 0,
-      color: '#1e293b'
+      x: mx, y: my, vx: Math.cos(tank.angle) * BULLET_SPEED, vy: Math.sin(tank.angle) * BULLET_SPEED,
+      radius: 3.5, ownerId: tank.id, age: 0, lifetime: BULLET_LIFETIME, bounces: 0, kind: 'normal', color: '#1e293b'
     });
     spawnParticles(mx, my, '#f59e0b', 5, 70);
     tank.cooldown = 0.24;
+  }
+
+  function detonateFrag(b) {
+    sfx.play('explode');
+    spawnParticles(b.x, b.y, '#f97316', 18, 160);
+    for (let k = 0; k < 10; k++) {
+      const a = (Math.PI * 2 * k) / 10 + Math.random() * 0.2;
+      state.bullets.push({
+        x: b.x, y: b.y,
+        vx: Math.cos(a) * (BULLET_SPEED * 1.05),
+        vy: Math.sin(a) * (BULLET_SPEED * 1.05),
+        radius: 2.8, ownerId: b.ownerId, age: 0.25, lifetime: 2.6, bounces: 0, kind: 'shrapnel', color: '#dc2626'
+      });
+    }
   }
 
   function fireLaser(tank) {
@@ -1279,39 +1517,24 @@ return {
     const segments = [];
     let cx = tank.x + Math.cos(tank.angle) * (tank.radius + 4);
     let cy = tank.y + Math.sin(tank.angle) * (tank.radius + 4);
-    let ang = tank.angle;
-    let remaining = 950;
-
+    let ang = tank.angle, remaining = 980;
     for (let bounce = 0; bounce < 4 && remaining > 10; bounce++) {
       const hit = raycastWalls(state.maze.walls, cx, cy, ang, remaining);
-      const nx = hit.x, ny = hit.y;
-      segments.push({ x1: cx, y1: cy, x2: nx, y2: ny });
-
-      // Check tank hits along this laser segment
+      segments.push({ x1: cx, y1: cy, x2: hit.x, y2: hit.y });
       for (const t of state.tanks) {
-        if (!t.alive) continue;
-        if (bounce === 0 && t.id === tank.id) continue;
-        const d = distPointToSegment(t.x, t.y, cx, cy, nx, ny).dist;
-        if (d < t.radius + 4) {
-          damageTank(t, tank.id);
-        }
+        if (!t.alive || (bounce === 0 && t.id === tank.id)) continue;
+        if (distPointToSegment(t.x, t.y, cx, cy, hit.x, hit.y).dist < t.radius + 4) damageTank(t, tank.id);
       }
-
       if (!hit.hit) break;
       remaining -= hit.dist;
-      const dx = Math.cos(ang);
-      const dy = Math.sin(ang);
-      const rdx = hit.nx !== 0 ? -dx : dx;
-      const rdy = hit.ny !== 0 ? -dy : dy;
-      ang = Math.atan2(rdy, rdx);
-      cx = nx + hit.nx * 1.5;
-      cy = ny + hit.ny * 1.5;
+      const dx = Math.cos(ang), dy = Math.sin(ang);
+      ang = Math.atan2(hit.ny !== 0 ? -dy : dy, hit.nx !== 0 ? -dx : dx);
+      cx = hit.x + hit.nx * 1.5; cy = hit.y + hit.ny * 1.5;
     }
-
-    state.lasers.push({ segments, life: 0.35, maxLife: 0.35, color: TANK_PALETTE[tank.id].color });
+    state.lasers.push({ segments, life: 0.35, maxLife: 0.35, color: tank.color });
   }
 
-  function damageTank(tank, attackerId) {
+  function damageTank(tank) {
     if (!tank.alive) return;
     if (tank.shield > 0) {
       tank.shield = 0;
@@ -1321,11 +1544,10 @@ return {
     }
     tank.alive = false;
     sfx.play('explode');
-    const pal = TANK_PALETTE[tank.id];
-    spawnParticles(tank.x, tank.y, pal.color, 26, 200);
+    spawnParticles(tank.x, tank.y, tank.color, 26, 200);
     spawnParticles(tank.x, tank.y, '#f59e0b', 18, 140);
     spawnParticles(tank.x, tank.y, '#334155', 10, 100);
-    state.scorchMarks.push({ x: tank.x, y: tank.y, r: 18 });
+    state.scorchMarks.push({ x: tank.x, y: tank.y, r: 19 });
   }
 
   function resolveTankWalls(tank) {
@@ -1336,21 +1558,14 @@ return {
         const w = walls[i];
         const { dist, cx, cy } = distPointToSegment(tank.x, tank.y, w.x1, w.y1, w.x2, w.y2);
         if (dist < minDist) {
-          let nx = tank.x - cx;
-          let ny = tank.y - cy;
+          let nx = tank.x - cx, ny = tank.y - cy;
           const len = Math.hypot(nx, ny);
-          if (len > 1e-5) {
-            nx /= len; ny /= len;
-          } else {
-            nx = w.horiz ? 0 : 1;
-            ny = w.horiz ? 1 : 0;
-          }
-          const push = minDist - dist;
-          tank.x += nx * push;
-          tank.y += ny * push;
+          if (len > 1e-5) { nx /= len; ny /= len; }
+          else { nx = w.horiz ? 0 : 1; ny = w.horiz ? 1 : 0; }
+          tank.x += nx * (minDist - dist);
+          tank.y += ny * (minDist - dist);
         }
       }
-      // Keep inside outer bounds
       tank.x = Math.max(minDist, Math.min(state.maze.width - minDist, tank.x));
       tank.y = Math.max(minDist, Math.min(state.maze.height - minDist, tank.y));
     }
@@ -1358,77 +1573,75 @@ return {
 
   function getTankInput(tank, dt) {
     const ctrl = state.slots[tank.id].controller;
+    const hasHuman1Active = state.slots.slice(0, state.tankCount).some(s => s.controller === 'human1');
+    const useTouchForThis = (ctrl === 'human1') || (ctrl === 'human2' && !hasHuman1Active);
 
-    if (ctrl === 'human1') {
+    if (ctrl === 'human1' || ctrl === 'human2') {
       let forward = 0, turn = 0, shoot = false;
-      if (keys.has('KeyW') || touchKeys.up) forward += 1;
-      if (keys.has('KeyS') || touchKeys.down) forward -= 1;
-      if (keys.has('KeyA') || touchKeys.left) turn -= 1;
-      if (keys.has('KeyD') || touchKeys.right) turn += 1;
-      const fireHeld = keys.has('Space') || keys.has('KeyQ') || touchKeys.shoot;
+      if (ctrl === 'human1') {
+        if (keys.has('KeyW')) forward += 1;
+        if (keys.has('KeyS')) forward -= 1;
+        if (keys.has('KeyA')) turn -= 1;
+        if (keys.has('KeyD')) turn += 1;
+      } else {
+        if (keys.has('ArrowUp')) forward += 1;
+        if (keys.has('ArrowDown')) forward -= 1;
+        if (keys.has('ArrowLeft')) turn -= 1;
+        if (keys.has('ArrowRight')) turn += 1;
+      }
+      if (useTouchForThis) {
+        if (touchControlMode === 'joystick' && joyState.active && joyState.mag > 0.15) {
+          const diff = normalizeAngle(joyState.angle - tank.angle);
+          turn = Math.max(-1, Math.min(1, diff * 2.8));
+          if (Math.abs(diff) < 1.35) forward = Math.max(forward, joyState.mag * Math.max(0.25, Math.cos(diff)));
+          else if (Math.abs(diff) > 2.45) {
+            forward = -joyState.mag * 0.75;
+            turn = Math.max(-1, Math.min(1, normalizeAngle(joyState.angle + Math.PI - tank.angle) * 2.6));
+          } else forward = 0.15;
+        } else {
+          if (touchKeys.up) forward += 1;
+          if (touchKeys.down) forward -= 1;
+          if (touchKeys.left) turn -= 1;
+          if (touchKeys.right) turn += 1;
+        }
+      }
+      forward = Math.max(-1, Math.min(1, forward));
+      turn = Math.max(-1, Math.min(1, turn));
+      const keyFire = ctrl === 'human1'
+        ? (keys.has('Space') || keys.has('KeyQ'))
+        : (keys.has('Enter') || keys.has('KeyM') || keys.has('Numpad0'));
+      const fireHeld = keyFire || (useTouchForThis && touchKeys.shoot);
       shoot = tank.powerup === 'gatling' ? fireHeld : (fireHeld && !tank.prevShootPressed);
       tank.prevShootPressed = fireHeld;
       return { forward, turn, shoot };
     }
 
-    if (ctrl === 'human2') {
-      let forward = 0, turn = 0, shoot = false;
-      if (keys.has('ArrowUp')) forward += 1;
-      if (keys.has('ArrowDown')) forward -= 1;
-      if (keys.has('ArrowLeft')) turn -= 1;
-      if (keys.has('ArrowRight')) turn += 1;
-      const fireHeld = keys.has('Enter') || keys.has('KeyM') || keys.has('Numpad0');
-      shoot = tank.powerup === 'gatling' ? fireHeld : (fireHeld && !tank.prevShootPressed);
-      tank.prevShootPressed = fireHeld;
-      return { forward, turn, shoot };
-    }
-
-    // AI Controller
     const compiled = compiledAICache.get(ctrl);
     if (!compiled || !compiled.fn) return { forward: 0, turn: 0, shoot: false };
 
     const aiState = {
       me: {
-        id: tank.id,
-        x: tank.x,
-        y: tank.y,
-        angle: tank.angle,
-        vx: tank.vx,
-        vy: tank.vy,
-        cooldown: tank.cooldown,
-        ammo: tank.maxAmmo - getActiveBulletCount(tank.id),
-        maxAmmo: tank.maxAmmo,
-        powerup: tank.powerup,
-        shield: tank.shield,
-        radius: tank.radius
+        id: tank.id, x: tank.x, y: tank.y, angle: tank.angle, vx: tank.vx, vy: tank.vy,
+        cooldown: tank.cooldown, ammo: tank.maxAmmo - getActiveBulletCount(tank.id),
+        maxAmmo: tank.maxAmmo, powerup: tank.powerup, shield: tank.shield, radius: tank.radius, color: tank.color
       },
-      enemies: state.tanks
-        .filter(t => t.alive && t.id !== tank.id)
-        .map(t => ({
-          id: t.id, x: t.x, y: t.y, angle: t.angle,
-          vx: t.vx, vy: t.vy, powerup: t.powerup, shield: t.shield
-        })),
-      bullets: state.bullets.map(b => ({
-        x: b.x, y: b.y, vx: b.vx, vy: b.vy,
-        ownerId: b.ownerId, isMine: b.ownerId === tank.id,
-        age: b.age, timeLeft: Math.max(0, b.lifetime - b.age),
-        bounces: b.bounces
+      enemies: state.tanks.filter(t => t.alive && t.id !== tank.id).map(t => ({
+        id: t.id, x: t.x, y: t.y, angle: t.angle, vx: t.vx, vy: t.vy, powerup: t.powerup, shield: t.shield
       })),
+      bullets: state.bullets.map(b => ({
+        x: b.x, y: b.y, vx: b.vx, vy: b.vy, ownerId: b.ownerId, isMine: b.ownerId === tank.id,
+        age: b.age, timeLeft: Math.max(0, b.lifetime - b.age), bounces: b.bounces, kind: b.kind
+      })),
+      mines: state.mines.map(m => ({ x: m.x, y: m.y, armed: m.armed, isMine: m.ownerId === tank.id })),
       powerups: state.powerups.map(p => ({ x: p.x, y: p.y, type: p.type })),
       walls: state.maze.walls,
-      map: {
-        width: state.maze.width,
-        height: state.maze.height,
-        cols: state.maze.cols,
-        rows: state.maze.rows,
-        cellSize: state.maze.cellSize
-      },
+      map: { width: state.maze.width, height: state.maze.height, cols: state.maze.cols, rows: state.maze.rows, cellSize: state.maze.cellSize },
       memory: tank.memory,
-      dt,
-      time: state.roundTime
+      dt, time: state.roundTime
     };
 
     const api = {
+      setColor: (hex) => { if (isValidHexColor(hex)) tank.color = hex.trim(); },
       dist: (x1, y1, x2, y2) => Math.hypot(x2 - x1, y2 - y1),
       angleTo: (x, y) => Math.atan2(y - tank.y, x - tank.x),
       angleDiff: (targetAngle) => normalizeAngle(targetAngle - tank.angle),
@@ -1436,19 +1649,15 @@ return {
       raycast: (x, y, angle, maxDist = 600) => raycastWalls(state.maze.walls, x, y, angle, maxDist),
       findPath: (tx, ty) => state.maze.findPath(tank.x, tank.y, tx, ty),
       findRicochetShot: (tx, ty) => findRicochetShot(state.maze.walls, tank.x, tank.y, tx, ty),
-      drawLine: (x1, y1, x2, y2, color = '#38bdf8') => {
-        if (state.showDebug) state.debugDraws.push({ kind: 'line', x1, y1, x2, y2, color });
-      },
-      drawCircle: (x, y, r = 10, color = '#ef4444') => {
-        if (state.showDebug) state.debugDraws.push({ kind: 'circle', x, y, r, color });
-      },
-      drawText: (x, y, text, color = '#0f172a') => {
-        if (state.showDebug) state.debugDraws.push({ kind: 'text', x, y, text: String(text), color });
-      }
+      predictBullet: (b, sec = 0.6) => predictBulletTrajectory(state.maze.walls, b, sec),
+      drawLine: (x1, y1, x2, y2, color = '#38bdf8') => { if (state.showDebug) state.debugDraws.push({ kind: 'line', x1, y1, x2, y2, color }); },
+      drawCircle: (x, y, r = 10, color = '#ef4444') => { if (state.showDebug) state.debugDraws.push({ kind: 'circle', x, y, r, color }); },
+      drawText: (x, y, text, color = '#0f172a') => { if (state.showDebug) state.debugDraws.push({ kind: 'text', x, y, text: String(text), color }); }
     };
 
     try {
       const res = compiled.fn(aiState, api) || {};
+      if (res.color && isValidHexColor(res.color)) tank.color = res.color.trim();
       tank.lastError = null;
       return {
         forward: Math.max(-1, Math.min(1, Number(res.forward) || 0)),
@@ -1456,11 +1665,8 @@ return {
         shoot: Boolean(res.shoot)
       };
     } catch (err) {
-      const msg = `${TANK_PALETTE[tank.id].name} (${findAIById(ctrl).name}): ${err.message || err}`;
-      if (tank.lastError !== msg) {
-        tank.lastError = msg;
-        showArenaError(msg);
-      }
+      const msg = `${SLOT_NAMES[tank.id]} (${findAIById(ctrl).name}): ${err.message || err}`;
+      if (tank.lastError !== msg) { tank.lastError = msg; showArenaError(msg); }
       return { forward: 0, turn: 0, shoot: false };
     }
   }
@@ -1469,11 +1675,13 @@ return {
     state.roundTime += dt;
     state.debugDraws = [];
 
-    // 1. Update tanks
+    // 1. Tanks
     for (const tank of state.tanks) {
       if (!tank.alive) continue;
       if (tank.cooldown > 0) tank.cooldown = Math.max(0, tank.cooldown - dt);
+      if (tank.recoil > 0) tank.recoil = Math.max(0, tank.recoil - dt * 6);
 
+      const prevX = tank.x, prevY = tank.y;
       const input = getTankInput(tank, dt);
       tank.angle = normalizeAngle(tank.angle + input.turn * TANK_TURN_SPEED * dt);
       const speed = input.forward >= 0 ? input.forward * TANK_SPEED : input.forward * TANK_REV_SPEED;
@@ -1481,40 +1689,43 @@ return {
       tank.vy = Math.sin(tank.angle) * speed;
       tank.x += tank.vx * dt;
       tank.y += tank.vy * dt;
-
       resolveTankWalls(tank);
 
-      // Tank-to-tank soft push
+      // Leave faint classic tread tracks
+      tank.treadDist += Math.hypot(tank.x - prevX, tank.y - prevY);
+      if (tank.treadDist > 11) {
+        tank.treadDist = 0;
+        state.treadMarks.push({ x: tank.x, y: tank.y, angle: tank.angle, life: 4.5 });
+        if (state.treadMarks.length > 140) state.treadMarks.shift();
+      }
+
       for (const other of state.tanks) {
         if (!other.alive || other.id <= tank.id) continue;
-        const dx = other.x - tank.x, dy = other.y - tank.y;
-        const d = Math.hypot(dx, dy);
+        const dx = other.x - tank.x, dy = other.y - tank.y, d = Math.hypot(dx, dy);
         const minD = tank.radius + other.radius + 1;
         if (d > 0.001 && d < minD) {
-          const overlap = (minD - d) * 0.5;
-          const nx = dx / d, ny = dy / d;
-          tank.x -= nx * overlap; tank.y -= ny * overlap;
-          other.x += nx * overlap; other.y += ny * overlap;
+          const ov = (minD - d) * 0.5, nx = dx / d, ny = dy / d;
+          tank.x -= nx * ov; tank.y -= ny * ov; other.x += nx * ov; other.y += ny * ov;
         }
       }
 
-      if (input.shoot && tank.cooldown <= 0) {
-        fireTank(tank);
-      }
+      if (input.shoot && tank.cooldown <= 0) fireTank(tank);
     }
 
-    // 2. Powerup spawning & pickup
+    for (let i = state.treadMarks.length - 1; i >= 0; i--) {
+      state.treadMarks[i].life -= dt;
+      if (state.treadMarks[i].life <= 0) state.treadMarks.splice(i, 1);
+    }
+
+    // 2. Powerups
     if (state.enablePowerups && !state.roundEnded) {
       state.powerupSpawnTimer -= dt;
       if (state.powerupSpawnTimer <= 0 && state.powerups.length < 3) {
-        state.powerupSpawnTimer = 6.5 + Math.random() * 4;
+        state.powerupSpawnTimer = 5.5 + Math.random() * 3.5;
         const { cols, rows, cellSize } = state.maze;
-        const c = Math.floor(Math.random() * cols);
-        const r = Math.floor(Math.random() * rows);
-        const px = (c + 0.5) * cellSize;
-        const py = (r + 0.5) * cellSize;
-        const tooClose = state.tanks.some(t => t.alive && Math.hypot(t.x - px, t.y - py) < 55);
-        if (!tooClose) {
+        const px = (Math.floor(Math.random() * cols) + 0.5) * cellSize;
+        const py = (Math.floor(Math.random() * rows) + 0.5) * cellSize;
+        if (!state.tanks.some(t => t.alive && Math.hypot(t.x - px, t.y - py) < 55)) {
           const def = POWERUP_TYPES[Math.floor(Math.random() * POWERUP_TYPES.length)];
           state.powerups.push({ x: px, y: py, ...def, pulse: 0 });
         }
@@ -1528,11 +1739,10 @@ return {
         if (!t.alive) continue;
         if (Math.hypot(t.x - p.x, t.y - p.y) < t.radius + 14) {
           sfx.play('pickup');
-          if (p.type === 'shield') {
-            t.shield = 1;
-          } else {
+          if (p.type === 'shield') t.shield = 1;
+          else {
             t.powerup = p.type;
-            t.powerupAmmo = p.type === 'gatling' ? 12 : (p.type === 'shotgun' ? 2 : 1);
+            t.powerupAmmo = p.type === 'gatling' ? 14 : (p.type === 'shotgun' || p.type === 'mine' ? 2 : 1);
           }
           spawnParticles(p.x, p.y, p.color, 12, 110);
           state.powerups.splice(i, 1);
@@ -1541,15 +1751,59 @@ return {
       }
     }
 
-    // 3. Update bullets with substepped wall ricochet
+    // 3. Mines
+    for (let i = state.mines.length - 1; i >= 0; i--) {
+      const m = state.mines[i];
+      m.age += dt;
+      if (m.age > 0.9) m.armed = true;
+      if (!m.armed) continue;
+      let blown = false;
+      for (const t of state.tanks) {
+        if (!t.alive) continue;
+        if (Math.hypot(t.x - m.x, t.y - m.y) < t.radius + m.radius) {
+          damageTank(t);
+          blown = true;
+        }
+      }
+      if (blown) {
+        spawnParticles(m.x, m.y, '#ef4444', 20, 180);
+        state.mines.splice(i, 1);
+      }
+    }
+
+    // 4. Bullets (including Homing Missiles & Frag Bombs)
     const walls = state.maze.walls;
     for (let i = state.bullets.length - 1; i >= 0; i--) {
       const b = state.bullets[i];
       b.age += dt;
       if (b.age >= b.lifetime) {
-        spawnParticles(b.x, b.y, '#94a3b8', 4, 40);
+        if (b.kind === 'frag') detonateFrag(b);
+        else spawnParticles(b.x, b.y, '#94a3b8', 4, 40);
         state.bullets.splice(i, 1);
         continue;
+      }
+
+      // Homing Missile guidance through maze
+      if (b.kind === 'homing' && b.age > 0.35) {
+        let bestT = null, bestD = Infinity;
+        for (const t of state.tanks) {
+          if (!t.alive) continue;
+          if (t.id === b.ownerId && b.age < 1.8) continue;
+          const d = Math.hypot(t.x - b.x, t.y - b.y);
+          if (d < bestD) { bestD = d; bestT = t; }
+        }
+        if (bestT) {
+          const path = state.maze.findPath(b.x, b.y, bestT.x, bestT.y);
+          const wp = path[0] || bestT;
+          const desired = Math.atan2(wp.y - b.y, wp.x - b.x);
+          const cur = Math.atan2(b.vy, b.vx);
+          const diff = normalizeAngle(desired - cur);
+          const nextAng = cur + Math.max(-5.5 * dt, Math.min(5.5 * dt, diff));
+          const spd = Math.hypot(b.vx, b.vy);
+          b.vx = Math.cos(nextAng) * spd;
+          b.vy = Math.sin(nextAng) * spd;
+        }
+        if (Math.random() < 0.4) spawnParticles(b.x, b.y, '#f97316', 1, 20);
       }
 
       const steps = Math.max(1, Math.ceil(Math.hypot(b.vx, b.vy) * dt / 3));
@@ -1560,7 +1814,6 @@ return {
         b.x += b.vx * sdt;
         b.y += b.vy * sdt;
 
-        // Wall bounce
         const hitR = b.radius + WALL_HALF_THICK;
         for (let wIdx = 0; wIdx < walls.length; wIdx++) {
           const w = walls[wIdx];
@@ -1576,43 +1829,42 @@ return {
             }
             b.bounces++;
             sfx.play('bounce');
+            if (b.kind === 'frag' && b.bounces >= 2) {
+              detonateFrag(b);
+              destroyed = true;
+            }
             break;
           }
         }
+        if (destroyed) break;
 
-        // Tank collision
         for (const t of state.tanks) {
           if (!t.alive) continue;
           if (b.ownerId === t.id && b.age < 0.22) continue;
           if (Math.hypot(b.x - t.x, b.y - t.y) < t.radius + b.radius) {
-            damageTank(t, b.ownerId);
+            if (b.kind === 'frag') detonateFrag(b);
+            damageTank(t);
             destroyed = true;
             break;
           }
         }
       }
-
-      if (destroyed) {
-        state.bullets.splice(i, 1);
-      }
+      if (destroyed) state.bullets.splice(i, 1);
     }
 
-    // 4. Particles & Lasers
+    // 5. Particles & Lasers
     for (let i = state.particles.length - 1; i >= 0; i--) {
       const p = state.particles[i];
       p.life -= dt;
       if (p.life <= 0) { state.particles.splice(i, 1); continue; }
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      p.vx *= 0.94;
-      p.vy *= 0.94;
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.94; p.vy *= 0.94;
     }
     for (let i = state.lasers.length - 1; i >= 0; i--) {
       state.lasers[i].life -= dt;
       if (state.lasers[i].life <= 0) state.lasers.splice(i, 1);
     }
 
-    // 5. Round End Check (with classic Tank Trouble 2.2s aftermath grace window!)
+    // 6. Round End Check
     const aliveTanks = state.tanks.filter(t => t.alive);
     if (aliveTanks.length <= 1) {
       if (!state.roundEnded) {
@@ -1626,30 +1878,21 @@ return {
             const wId = survivors[0].id;
             state.slots[wId].score++;
             sfx.play('win');
-            showRoundBanner(
-              `${TANK_PALETTE[wId].name} 获胜！`,
-              `当前比分已更新 · 即将进入第 ${state.roundNumber + 1} 局`
-            );
+            showRoundBanner(`${SLOT_NAMES[wId]} 获胜！`, `即将进入第 ${state.roundNumber + 1} 局`);
           } else {
-            showRoundBanner(
-              '💥 同归于尽 · 平局！',
-              `无人得分 · 即将进入第 ${state.roundNumber + 1} 局`
-            );
+            showRoundBanner('💥 同归于尽 · 平局！', `无人得分 · 即将进入第 ${state.roundNumber + 1} 局`);
           }
           renderTankSlotsUI();
           state.roundNumber++;
-          // Pause briefly on banner then start next round
           state.roundOverTimer = 999;
-          setTimeout(() => {
-            if (state.roundOverTimer > 100) initRound(false);
-          }, 1250);
+          setTimeout(() => { if (state.roundOverTimer > 100 && state.matchStarted) initRound(false); }, 1250);
         }
       }
     }
   }
 
   /* =========================================================================
-   * 6. CANVAS RENDERING
+   * 6. AUTHENTIC TANK TROUBLE CANVAS RENDERER
    * ========================================================================= */
   const canvas = document.getElementById('game-canvas');
   const ctx = canvas.getContext('2d');
@@ -1658,11 +1901,10 @@ return {
   function resizeCanvas() {
     if (!state.maze) return;
     const wrapper = document.getElementById('canvas-wrapper');
-    const availW = Math.max(280, wrapper.clientWidth - 8);
-    const availH = Math.max(260, Math.min(window.innerHeight * 0.64, 560));
-    const scaleX = availW / state.maze.width;
-    const scaleY = availH / state.maze.height;
-    renderScale = Math.min(scaleX, scaleY, 1.35);
+    const availW = Math.max(260, wrapper.clientWidth - 6);
+    const isNarrow = window.innerWidth < 640;
+    const availH = Math.max(220, Math.min(window.innerHeight * (isNarrow ? 0.46 : 0.64), 560));
+    renderScale = Math.min(availW / state.maze.width, availH / state.maze.height, 1.35);
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const cssW = Math.floor(state.maze.width * renderScale);
@@ -1675,25 +1917,106 @@ return {
     drawGame();
   }
 
+  function drawClassicTank(c, t) {
+    const base = isValidHexColor(t.color) ? t.color : '#ef4444';
+    const dark = shadeHex(base, -0.26);
+    const light = shadeHex(base, 0.22);
+
+    c.save();
+    c.translate(t.x, t.y);
+
+    if (t.shield > 0) {
+      c.strokeStyle = '#06b6d4';
+      c.fillStyle = 'rgba(6, 182, 212, 0.16)';
+      c.lineWidth = 2.4;
+      c.beginPath(); c.arc(0, 0, t.radius + 6, 0, Math.PI * 2); c.fill(); c.stroke();
+    }
+
+    c.rotate(t.angle);
+
+    // Subtle ground drop shadow
+    c.fillStyle = 'rgba(15, 23, 42, 0.18)';
+    c.beginPath(); c.roundRect(-15, -12, 30, 26, 4); c.fill();
+
+    // Classic Tank Trouble wide rubber treads with segments
+    c.fillStyle = '#1e293b';
+    c.beginPath(); c.roundRect(-16, -13.5, 32, 6, 2); c.fill();
+    c.beginPath(); c.roundRect(-16, 7.5, 32, 6, 2); c.fill();
+    c.strokeStyle = '#475569';
+    c.lineWidth = 1.2;
+    for (let tx = -13; tx <= 13; tx += 5) {
+      c.beginPath();
+      c.moveTo(tx, -13); c.lineTo(tx, -8);
+      c.moveTo(tx, 8); c.lineTo(tx, 13);
+      c.stroke();
+    }
+
+    // Main rectangular hull with classic dark border
+    c.fillStyle = base;
+    c.strokeStyle = '#1e293b';
+    c.lineWidth = 2;
+    c.beginPath(); c.roundRect(-13.5, -9.5, 27, 19, 3); c.fill(); c.stroke();
+
+    // Rear engine grille accent
+    c.fillStyle = dark;
+    c.fillRect(-11.5, -6, 4, 12);
+
+    // Classic straight barrel with firing recoil animation
+    const recoilShift = (t.recoil || 0) * 3.5;
+    c.fillStyle = base;
+    c.strokeStyle = '#1e293b';
+    c.lineWidth = 1.8;
+    c.beginPath();
+    c.roundRect(3 - recoilShift, -3.3, 18, 6.6, 1.5);
+    c.fill(); c.stroke();
+
+    // Raised circular turret dome
+    c.fillStyle = light;
+    c.strokeStyle = '#1e293b';
+    c.lineWidth = 1.9;
+    c.beginPath(); c.arc(0, 0, 7.2, 0, Math.PI * 2); c.fill(); c.stroke();
+
+    // Inner hatch dot
+    c.fillStyle = dark;
+    c.beginPath(); c.arc(-1.2, 0, 2.5, 0, Math.PI * 2); c.fill();
+
+    c.restore();
+
+    if (t.powerup) {
+      const def = POWERUP_TYPES.find(p => p.type === t.powerup);
+      if (def) {
+        c.fillStyle = def.color;
+        c.font = 'bold 10px Inter, sans-serif';
+        c.textAlign = 'center';
+        c.fillText(`${def.icon}${def.label}`, t.x, t.y - 21);
+      }
+    }
+  }
+
   function drawGame() {
     if (!state.maze) return;
     const { width, height, cellSize, walls } = state.maze;
 
-    // Classic crisp Tank Trouble light arena floor
     ctx.fillStyle = '#e8edf2';
     ctx.fillRect(0, 0, width, height);
 
-    // Subtle tile grid
     ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
     ctx.lineWidth = 1;
     ctx.beginPath();
-    for (let x = cellSize; x < width; x += cellSize) {
-      ctx.moveTo(x, 0); ctx.lineTo(x, height);
-    }
-    for (let y = cellSize; y < height; y += cellSize) {
-      ctx.moveTo(0, y); ctx.lineTo(width, y);
-    }
+    for (let x = cellSize; x < width; x += cellSize) { ctx.moveTo(x, 0); ctx.lineTo(x, height); }
+    for (let y = cellSize; y < height; y += cellSize) { ctx.moveTo(0, y); ctx.lineTo(width, y); }
     ctx.stroke();
+
+    // Faint tread tracks
+    for (const tm of state.treadMarks) {
+      ctx.save();
+      ctx.translate(tm.x, tm.y);
+      ctx.rotate(tm.angle);
+      ctx.fillStyle = `rgba(100, 116, 139, ${Math.min(0.16, tm.life * 0.04)})`;
+      ctx.fillRect(-3, -11, 6, 3);
+      ctx.fillRect(-3, 8, 6, 3);
+      ctx.restore();
+    }
 
     // Scorch marks
     for (const s of state.scorchMarks) {
@@ -1701,70 +2024,64 @@ return {
       grad.addColorStop(0, 'rgba(15, 23, 42, 0.45)');
       grad.addColorStop(1, 'rgba(15, 23, 42, 0)');
       ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Mines (fade slightly once armed for classic stealth feel)
+    for (const m of state.mines) {
+      ctx.save();
+      ctx.globalAlpha = m.armed ? 0.32 : 0.9;
+      ctx.fillStyle = '#334155';
+      ctx.strokeStyle = m.armed ? '#ef4444' : '#f59e0b';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(m.x, m.y, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = m.armed ? '#ef4444' : '#fde047';
+      ctx.beginPath(); ctx.arc(m.x, m.y, 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
     }
 
     // Powerups
     for (const p of state.powerups) {
-      const r = 13 + Math.sin(p.pulse) * 1.6;
+      const r = 13 + Math.sin(p.pulse) * 1.5;
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.fillStyle = '#ffffff';
       ctx.strokeStyle = p.color;
       ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.roundRect(-r, -r, r * 2, r * 2, 6);
-      ctx.fill();
-      ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(-r, -r, r * 2, r * 2, 6); ctx.fill(); ctx.stroke();
       ctx.font = '13px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(p.icon, 0, 1);
       ctx.restore();
     }
 
-    // AI Debug Overlay (drawn under tanks/walls)
+    // AI Debug Overlay
     if (state.showDebug) {
       for (const d of state.debugDraws) {
         ctx.save();
         if (d.kind === 'line') {
-          ctx.strokeStyle = d.color;
-          ctx.lineWidth = 1.8;
-          ctx.setLineDash([5, 4]);
-          ctx.beginPath();
-          ctx.moveTo(d.x1, d.y1);
-          ctx.lineTo(d.x2, d.y2);
-          ctx.stroke();
+          ctx.strokeStyle = d.color; ctx.lineWidth = 1.8; ctx.setLineDash([5, 4]);
+          ctx.beginPath(); ctx.moveTo(d.x1, d.y1); ctx.lineTo(d.x2, d.y2); ctx.stroke();
         } else if (d.kind === 'circle') {
-          ctx.strokeStyle = d.color;
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-          ctx.stroke();
+          ctx.strokeStyle = d.color; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.stroke();
         } else if (d.kind === 'text') {
-          ctx.fillStyle = d.color;
-          ctx.font = 'bold 11px Inter, sans-serif';
+          ctx.fillStyle = d.color; ctx.font = 'bold 11px Inter, sans-serif';
           ctx.fillText(d.text, d.x, d.y);
         }
         ctx.restore();
       }
     }
 
-    // Laser sight preview for tanks holding laser powerup
+    // Laser sight preview
     for (const t of state.tanks) {
       if (!t.alive || t.powerup !== 'laser') continue;
       ctx.save();
-      ctx.strokeStyle = 'rgba(236, 72, 153, 0.5)';
-      ctx.lineWidth = 1.6;
-      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = 'rgba(236, 72, 153, 0.5)'; ctx.lineWidth = 1.6; ctx.setLineDash([6, 6]);
       let cx = t.x + Math.cos(t.angle) * (t.radius + 4);
       let cy = t.y + Math.sin(t.angle) * (t.radius + 4);
-      let ang = t.angle;
-      let rem = 420;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
+      let ang = t.angle, rem = 420;
+      ctx.beginPath(); ctx.moveTo(cx, cy);
       for (let b = 0; b < 2 && rem > 10; b++) {
         const hit = raycastWalls(walls, cx, cy, ang, rem);
         ctx.lineTo(hit.x, hit.y);
@@ -1772,145 +2089,66 @@ return {
         rem -= hit.dist;
         const dx = Math.cos(ang), dy = Math.sin(ang);
         ang = Math.atan2(hit.ny !== 0 ? -dy : dy, hit.nx !== 0 ? -dx : dx);
-        cx = hit.x + hit.nx * 1.5;
-        cy = hit.y + hit.ny * 1.5;
+        cx = hit.x + hit.nx * 1.5; cy = hit.y + hit.ny * 1.5;
       }
-      ctx.stroke();
-      ctx.restore();
+      ctx.stroke(); ctx.restore();
     }
 
     // Active Laser Beams
     for (const l of state.lasers) {
-      const alpha = Math.max(0, l.life / l.maxLife);
-      ctx.save();
-      ctx.lineCap = 'round';
-      ctx.strokeStyle = `rgba(236, 72, 153, ${alpha * 0.45})`;
-      ctx.lineWidth = 10;
-      ctx.beginPath();
-      for (const seg of l.segments) {
-        ctx.moveTo(seg.x1, seg.y1); ctx.lineTo(seg.x2, seg.y2);
-      }
-      ctx.stroke();
-      ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
-      ctx.lineWidth = 3;
-      ctx.stroke();
+      const a = Math.max(0, l.life / l.maxLife);
+      ctx.save(); ctx.lineCap = 'round';
+      ctx.strokeStyle = `rgba(236, 72, 153, ${a * 0.45})`; ctx.lineWidth = 10;
+      ctx.beginPath(); for (const s of l.segments) { ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); } ctx.stroke();
+      ctx.strokeStyle = `rgba(255, 255, 255, ${a})`; ctx.lineWidth = 3; ctx.stroke();
       ctx.restore();
     }
 
     // Tanks
-    for (const t of state.tanks) {
-      if (!t.alive) continue;
-      const pal = TANK_PALETTE[t.id];
-      ctx.save();
-      ctx.translate(t.x, t.y);
+    for (const t of state.tanks) if (t.alive) drawClassicTank(ctx, t);
 
-      // Shield ring
-      if (t.shield > 0) {
-        ctx.strokeStyle = '#06b6d4';
-        ctx.fillStyle = 'rgba(6, 182, 212, 0.16)';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.arc(0, 0, t.radius + 6, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      }
-
-      ctx.rotate(t.angle);
-
-      // Shadow
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.18)';
-      ctx.beginPath();
-      ctx.roundRect(-14, -10, 28, 24, 4);
-      ctx.fill();
-
-      // Treads
-      ctx.fillStyle = '#334155';
-      ctx.fillRect(-15, -13, 30, 5);
-      ctx.fillRect(-15, 8, 30, 5);
-
-      // Hull
-      ctx.fillStyle = pal.color;
-      ctx.strokeStyle = pal.dark;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(-13, -10, 26, 20, 4);
-      ctx.fill();
-      ctx.stroke();
-
-      // Cannon barrel
-      ctx.fillStyle = pal.dark;
-      ctx.fillRect(2, -3.2, 18, 6.4);
-      ctx.fillStyle = '#1e293b';
-      ctx.fillRect(17, -3.8, 4, 7.6);
-
-      // Turret dome
-      ctx.fillStyle = pal.light;
-      ctx.strokeStyle = pal.dark;
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.arc(0, 0, 7.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.restore();
-
-      // Tiny powerup tag above tank
-      if (t.powerup) {
-        const def = POWERUP_TYPES.find(p => p.type === t.powerup);
-        if (def) {
-          ctx.fillStyle = def.color;
-          ctx.font = 'bold 10px Inter, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(def.label, t.x, t.y - 21);
-        }
-      }
-    }
-
-    // Bullets
+    // Bullets & Missiles
     for (const b of state.bullets) {
-      ctx.fillStyle = b.color || '#0f172a';
-      ctx.beginPath();
-      ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,0.6)';
-      ctx.beginPath();
-      ctx.arc(b.x - 1, b.y - 1, b.radius * 0.35, 0, Math.PI * 2);
-      ctx.fill();
+      if (b.kind === 'homing') {
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.rotate(Math.atan2(b.vy, b.vx));
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.moveTo(7, 0); ctx.lineTo(-5, -4); ctx.lineTo(-3, 0); ctx.lineTo(-5, 4); ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      } else {
+        ctx.fillStyle = b.color || '#0f172a';
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.beginPath(); ctx.arc(b.x - 1, b.y - 1, b.radius * 0.35, 0, Math.PI * 2); ctx.fill();
+      }
     }
 
-    // Maze Walls (bold crisp dark slate)
+    // Walls
     ctx.strokeStyle = '#334155';
     ctx.lineWidth = WALL_HALF_THICK * 2;
     ctx.lineCap = 'round';
     ctx.beginPath();
     for (let i = 0; i < walls.length; i++) {
-      const w = walls[i];
-      ctx.moveTo(w.x1, w.y1);
-      ctx.lineTo(w.x2, w.y2);
+      ctx.moveTo(walls[i].x1, walls[i].y1); ctx.lineTo(walls[i].x2, walls[i].y2);
     }
     ctx.stroke();
 
     // Particles
     for (const p of state.particles) {
-      const a = Math.max(0, p.life / p.maxLife);
-      ctx.globalAlpha = a;
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
       ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
     }
     ctx.globalAlpha = 1;
 
-    // Dramatic countdown indicator during aftermath
     if (state.roundEnded && state.roundOverTimer > 0 && state.roundOverTimer < 10) {
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.7)';
-      ctx.beginPath();
-      ctx.roundRect(width / 2 - 58, 10, 116, 24, 12);
-      ctx.fill();
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = 'bold 11px Inter, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+      ctx.beginPath(); ctx.roundRect(width / 2 - 58, 10, 116, 24, 12); ctx.fill();
+      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 11px Inter, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(`余波判定 ${state.roundOverTimer.toFixed(1)}s`, width / 2, 22);
     }
   }
@@ -1918,64 +2156,170 @@ return {
   /* =========================================================================
    * 7. MAIN LOOP
    * ========================================================================= */
-  let rafId = null;
-  let lastTime = 0;
-
+  let rafId = null, lastTime = 0;
   function loop(ts) {
     if (!lastTime) lastTime = ts;
     const rawDt = Math.min(0.05, (ts - lastTime) / 1000);
     lastTime = ts;
-
-    if (!state.paused && state.maze) {
-      const steps = state.speedMultiplier;
-      for (let i = 0; i < steps; i++) {
-        stepSimulation(rawDt);
-      }
+    if (!state.paused && state.maze && (currentView === 'arena' || splitMode)) {
+      for (let i = 0; i < state.speedMultiplier; i++) stepSimulation(rawDt);
       drawGame();
     }
     rafId = requestAnimationFrame(loop);
   }
 
   /* =========================================================================
-   * 8. UI WIRING: ARENA, STUDIO, DOCS, MODAL, TOAST
+   * 8. MAP EDITOR ENGINE
    * ========================================================================= */
-  let currentView = 'arena'; // 'arena' | 'studio' | 'docs'
+  const mapEditorCanvas = document.getElementById('map-editor-canvas');
+  const mapCtx = mapEditorCanvas.getContext('2d');
+  let editorMaze = new Maze(9, 6, 56);
+  let editingMapId = null;
+
+  function renderMapEditor() {
+    const { cols, rows, cellSize, grid } = editorMaze;
+    const maxW = Math.min(window.innerWidth - 52, 820);
+    const maxH = Math.min(window.innerHeight * 0.56, 480);
+    const cs = Math.max(30, Math.min(64, Math.floor(Math.min(maxW / cols, maxH / rows))));
+    editorMaze.cellSize = cs;
+    editorMaze.width = cols * cs;
+    editorMaze.height = rows * cs;
+    const pad = 12;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cssW = editorMaze.width + pad * 2;
+    const cssH = editorMaze.height + pad * 2;
+    mapEditorCanvas.style.width = cssW + 'px';
+    mapEditorCanvas.style.height = cssH + 'px';
+    mapEditorCanvas.width = Math.floor(cssW * dpr);
+    mapEditorCanvas.height = Math.floor(cssH * dpr);
+    mapCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    mapCtx.fillStyle = '#e8edf2';
+    mapCtx.fillRect(0, 0, cssW, cssH);
+
+    // Draw clickable grid guides
+    mapCtx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+    mapCtx.lineWidth = 1.5;
+    mapCtx.setLineDash([4, 4]);
+    for (let r = 0; r <= rows; r++) {
+      mapCtx.beginPath(); mapCtx.moveTo(pad, pad + r * cs); mapCtx.lineTo(pad + cols * cs, pad + r * cs); mapCtx.stroke();
+    }
+    for (let c = 0; c <= cols; c++) {
+      mapCtx.beginPath(); mapCtx.moveTo(pad + c * cs, pad); mapCtx.lineTo(pad + c * cs, pad + rows * cs); mapCtx.stroke();
+    }
+    mapCtx.setLineDash([]);
+
+    // Draw active walls
+    mapCtx.strokeStyle = '#334155';
+    mapCtx.lineWidth = 6;
+    mapCtx.lineCap = 'round';
+    mapCtx.beginPath();
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const x = pad + c * cs, y = pad + r * cs, cell = grid[r][c];
+        if (r === 0 && cell.top) { mapCtx.moveTo(x, y); mapCtx.lineTo(x + cs, y); }
+        if (c === 0 && cell.left) { mapCtx.moveTo(x, y); mapCtx.lineTo(x, y + cs); }
+        if (cell.right) { mapCtx.moveTo(x + cs, y); mapCtx.lineTo(x + cs, y + cs); }
+        if (cell.bottom) { mapCtx.moveTo(x, y + cs); mapCtx.lineTo(x + cs, y + cs); }
+      }
+    }
+    mapCtx.stroke();
+  }
+
+  mapEditorCanvas.addEventListener('pointerdown', (e) => {
+    const rect = mapEditorCanvas.getBoundingClientRect();
+    const pad = 12, cs = editorMaze.cellSize;
+    const mx = e.clientX - rect.left - pad;
+    const my = e.clientY - rect.top - pad;
+    const { cols, rows, grid } = editorMaze;
+
+    // Find nearest internal edge
+    let bestEdge = null, bestDist = 18;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if (c < cols - 1) {
+          const ex = (c + 1) * cs;
+          const d = distPointToSegment(mx, my, ex, r * cs, ex, (r + 1) * cs).dist;
+          if (d < bestDist) { bestDist = d; bestEdge = { r, c, type: 'v' }; }
+        }
+        if (r < rows - 1) {
+          const ey = (r + 1) * cs;
+          const d = distPointToSegment(mx, my, c * cs, ey, (c + 1) * cs, ey).dist;
+          if (d < bestDist) { bestDist = d; bestEdge = { r, c, type: 'h' }; }
+        }
+      }
+    }
+    if (!bestEdge) return;
+    if (bestEdge.type === 'v') {
+      const nv = !grid[bestEdge.r][bestEdge.c].right;
+      grid[bestEdge.r][bestEdge.c].right = nv;
+      grid[bestEdge.r][bestEdge.c + 1].left = nv;
+    } else {
+      const nv = !grid[bestEdge.r][bestEdge.c].bottom;
+      grid[bestEdge.r][bestEdge.c].bottom = nv;
+      grid[bestEdge.r + 1][bestEdge.c].top = nv;
+    }
+    sfx.play('bounce');
+    renderMapEditor();
+  });
+
+  function populateMapSelectors() {
+    const options = `<option value="random">🎲 随机生成迷宫</option>` +
+      customMaps.map(m => `<option value="${m.id}">🗺️ ${escapeHtml(m.name)} (${m.cols}×${m.rows})</option>`).join('');
+    ['lobby-map-source', 'sel-map-source'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) { el.innerHTML = options; el.value = state.mapSource; }
+    });
+    const savedSel = document.getElementById('map-saved-select');
+    if (savedSel) {
+      savedSel.innerHTML = `<option value="">-- 当前编辑画布 --</option>` +
+        customMaps.map(m => `<option value="${m.id}" ${m.id === editingMapId ? 'selected' : ''}>${escapeHtml(m.name)} (${m.cols}×${m.rows})</option>`).join('');
+    }
+    const isRand = state.mapSource === 'random';
+    const row = document.getElementById('lobby-size-row');
+    if (row) row.classList.toggle('opacity-40', !isRand);
+    document.getElementById('sel-map-size').classList.toggle('hidden', !isRand);
+  }
+
+  /* =========================================================================
+   * 9. UI WIRING: LOBBY, ARENA, MAP EDITOR, STUDIO, DOCS
+   * ========================================================================= */
+  let currentView = 'lobby'; // Starts cleanly on Lobby!
   let splitMode = false;
   let editingAIId = customAIs[0].id;
   let editorDirty = false;
 
+  const panelLobby = document.getElementById('panel-lobby');
   const panelArena = document.getElementById('panel-arena');
   const panelStudio = document.getElementById('panel-studio');
+  const panelMap = document.getElementById('panel-map');
   const panelDocs = document.getElementById('panel-docs');
   const mainGrid = document.getElementById('main-grid');
 
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+  }
   function showToast(msg) {
     const t = document.getElementById('toast');
-    t.textContent = msg;
-    t.classList.remove('hidden');
+    t.textContent = msg; t.classList.remove('hidden');
     clearTimeout(t._timer);
     t._timer = setTimeout(() => t.classList.add('hidden'), 2400);
   }
-
   function showRoundBanner(title, sub) {
     document.getElementById('round-banner-title').textContent = title;
     document.getElementById('round-banner-sub').textContent = sub;
     document.getElementById('round-banner').classList.remove('hidden');
   }
-  function hideRoundBanner() {
-    document.getElementById('round-banner').classList.add('hidden');
-  }
+  function hideRoundBanner() { document.getElementById('round-banner').classList.add('hidden'); }
   function showArenaError(msg) {
     document.getElementById('arena-error-text').textContent = msg;
     document.getElementById('arena-error-toast').classList.remove('hidden');
   }
-  function hideArenaError() {
-    document.getElementById('arena-error-toast').classList.add('hidden');
-  }
-
+  function hideArenaError() { document.getElementById('arena-error-toast').classList.add('hidden'); }
   function updateMatchBadge() {
-    const el = document.getElementById('match-status-badge');
-    el.textContent = state.paused ? `第 ${state.roundNumber} 局 · 已暂停` : `第 ${state.roundNumber} 局 · 进行中`;
+    document.getElementById('match-status-badge').textContent = state.paused
+      ? `第 ${state.roundNumber} 局 · 已暂停`
+      : `第 ${state.roundNumber} 局 · 进行中`;
   }
 
   function applyLayout() {
@@ -1984,33 +2328,31 @@ return {
       btn.classList.add('text-slate-300');
     });
     const activeTab = document.getElementById('tab-' + currentView);
-    if (activeTab) {
-      activeTab.classList.add('bg-sky-500', 'text-white', 'shadow');
-      activeTab.classList.remove('text-slate-300');
-    }
+    if (activeTab) { activeTab.classList.add('bg-sky-500', 'text-white', 'shadow'); activeTab.classList.remove('text-slate-300'); }
 
-    if (currentView === 'docs') {
-      panelArena.classList.add('hidden');
-      panelStudio.classList.add('hidden');
-      panelDocs.classList.remove('hidden');
+    panelLobby.classList.toggle('hidden', currentView !== 'lobby');
+    panelMap.classList.toggle('hidden', currentView !== 'map');
+    panelDocs.classList.toggle('hidden', currentView !== 'docs');
+
+    if (currentView === 'lobby' || currentView === 'map' || currentView === 'docs') {
       mainGrid.className = 'hidden';
+      if (currentView === 'lobby') { state.paused = true; renderLobbySlotsUI(); }
+      if (currentView === 'map') { state.paused = true; setTimeout(renderMapEditor, 20); }
       return;
     }
 
-    panelDocs.classList.add('hidden');
     mainGrid.classList.remove('hidden');
-
     if (splitMode && window.innerWidth >= 1024) {
       mainGrid.className = 'flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 min-h-0';
-      panelArena.className = 'flex flex-col gap-3 min-w-0 lg:col-span-7';
+      panelArena.className = 'flex flex-col gap-2.5 min-w-0 lg:col-span-7';
       panelStudio.className = 'flex flex-col gap-3 min-w-0 lg:col-span-5';
     } else if (currentView === 'arena') {
       mainGrid.className = 'flex-1 grid grid-cols-1 gap-3 min-h-0';
-      panelArena.className = 'flex flex-col gap-3 min-w-0';
+      panelArena.className = 'flex flex-col gap-2.5 min-w-0';
       panelStudio.className = 'hidden flex-col gap-3 min-w-0';
     } else {
       mainGrid.className = 'flex-1 grid grid-cols-1 gap-3 min-h-0';
-      panelArena.className = 'hidden flex-col gap-3 min-w-0';
+      panelArena.className = 'hidden flex-col gap-2.5 min-w-0';
       panelStudio.className = 'flex flex-col gap-3 min-w-0';
     }
     setTimeout(resizeCanvas, 30);
@@ -2018,47 +2360,91 @@ return {
 
   function buildControllerOptions(selectedVal) {
     let html = `<optgroup label="🎮 玩家操控">`;
-    html += `<option value="human1" ${selectedVal === 'human1' ? 'selected' : ''}>玩家 1 (WASD + 空格)</option>`;
+    html += `<option value="human1" ${selectedVal === 'human1' ? 'selected' : ''}>玩家 1 (WASD / 手机摇杆)</option>`;
     html += `<option value="human2" ${selectedVal === 'human2' ? 'selected' : ''}>玩家 2 (方向键 + 回车)</option>`;
-    html += `</optgroup>`;
-
-    html += `<optgroup label="⭐ 我的自定义 AI">`;
-    for (const ai of customAIs) {
-      html += `<option value="${ai.id}" ${selectedVal === ai.id ? 'selected' : ''}>${escapeHtml(ai.name)}</option>`;
-    }
-    html += `</optgroup>`;
-
-    html += `<optgroup label="🤖 内置 AI 对手">`;
-    for (const ai of BUILTIN_AIS) {
-      html += `<option value="${ai.id}" ${selectedVal === ai.id ? 'selected' : ''}>${escapeHtml(ai.name)}</option>`;
-    }
+    html += `</optgroup><optgroup label="⭐ 我的自定义 AI">`;
+    for (const ai of customAIs) html += `<option value="${ai.id}" ${selectedVal === ai.id ? 'selected' : ''}>${escapeHtml(ai.name)}</option>`;
+    html += `</optgroup><optgroup label="🤖 内置 AI 对手">`;
+    for (const ai of BUILTIN_AIS) html += `<option value="${ai.id}" ${selectedVal === ai.id ? 'selected' : ''}>${escapeHtml(ai.name)}</option>`;
     html += `</optgroup>`;
     return html;
   }
 
-  function escapeHtml(str) {
-    return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+  function syncCountButtons() {
+    document.querySelectorAll('.tank-count-btn, .lobby-count-btn').forEach(b => {
+      const active = Number(b.dataset.count) === state.tankCount;
+      b.classList.toggle('bg-sky-500', active);
+      b.classList.toggle('text-white', active);
+      b.classList.toggle('text-slate-400', !active);
+    });
+  }
+
+  function renderLobbySlotsUI() {
+    const grid = document.getElementById('lobby-slots-grid');
+    grid.innerHTML = '';
+    for (let i = 0; i < state.tankCount; i++) {
+      const slot = state.slots[i];
+      const swatches = COLOR_SWATCHES.map(c =>
+        `<button data-slot="${i}" data-color="${c}" class="swatch-btn w-5 h-5 rounded-full border-2 ${slot.color.toLowerCase() === c ? 'border-white scale-110' : 'border-transparent'} transition" style="background:${c}"></button>`
+      ).join('');
+      const card = document.createElement('div');
+      card.className = 'bg-slate-950/80 border border-slate-800 rounded-xl p-3 flex flex-col gap-2';
+      card.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <input type="color" data-slot="${i}" value="${slot.color}" title="自定义任意颜色" class="lobby-color-input w-6 h-6 rounded-full" />
+            <span class="text-xs font-bold text-white">${SLOT_NAMES[i]}</span>
+          </div>
+          <div class="flex items-center gap-1">${swatches}</div>
+        </div>
+        <select data-slot="${i}" class="lobby-slot-select w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-sky-500">
+          ${buildControllerOptions(slot.controller)}
+        </select>
+      `;
+      grid.appendChild(card);
+    }
+
+    grid.querySelectorAll('.lobby-slot-select').forEach(sel => {
+      sel.addEventListener('change', (e) => {
+        state.slots[Number(e.target.dataset.slot)].controller = e.target.value;
+      });
+    });
+    grid.querySelectorAll('.lobby-color-input').forEach(inp => {
+      inp.addEventListener('input', (e) => {
+        const idx = Number(e.target.dataset.slot);
+        state.slots[idx].color = e.target.value;
+        if (state.tanks[idx]) state.tanks[idx].color = e.target.value;
+      });
+    });
+    grid.querySelectorAll('.swatch-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.slot);
+        state.slots[idx].color = btn.dataset.color;
+        if (state.tanks[idx]) state.tanks[idx].color = btn.dataset.color;
+        renderLobbySlotsUI();
+      });
+    });
+    syncCountButtons();
   }
 
   function renderTankSlotsUI() {
     const grid = document.getElementById('tank-slots-grid');
     grid.innerHTML = '';
     for (let i = 0; i < state.tankCount; i++) {
-      const pal = TANK_PALETTE[i];
       const slot = state.slots[i];
       const tank = state.tanks[i];
+      const col = tank ? tank.color : slot.color;
       const aliveBadge = tank && !tank.alive ? '<span class="text-[10px] text-rose-400 font-semibold">阵亡</span>' : '';
-
       const card = document.createElement('div');
       card.className = 'bg-slate-950/70 border border-slate-800 rounded-lg p-2 flex flex-col gap-1.5';
       card.innerHTML = `
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5">
-            <span class="w-3 h-3 rounded-full ${pal.badge} shrink-0"></span>
-            <span class="text-xs font-bold text-slate-200">${pal.name}</span>
+        <div class="flex items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <input type="color" data-slot="${i}" value="${col}" title="更换颜色" class="arena-color-input w-4 h-4 rounded-full shrink-0" />
+            <span class="text-xs font-bold text-slate-200 truncate">${SLOT_NAMES[i]}</span>
             ${aliveBadge}
           </div>
-          <span class="text-sm font-extrabold text-white tabular-nums">${slot.score} <span class="text-[10px] font-normal text-slate-400">分</span></span>
+          <span class="text-sm font-extrabold text-white tabular-nums shrink-0">${slot.score} <span class="text-[10px] font-normal text-slate-400">分</span></span>
         </div>
         <select data-slot="${i}" class="slot-select w-full bg-slate-900 border border-slate-700 rounded-md px-2 py-1 text-xs text-slate-100 focus:outline-none focus:border-sky-500">
           ${buildControllerOptions(slot.controller)}
@@ -2073,20 +2459,205 @@ return {
         state.slots[idx].controller = e.target.value;
         hideArenaError();
         updateTouchControlsVisibility();
-        showToast(`${TANK_PALETTE[idx].name} 已切换为 ${e.target.options[e.target.selectedIndex].text}`);
+        showToast(`${SLOT_NAMES[idx]} 已切换为 ${e.target.options[e.target.selectedIndex].text}`);
       });
     });
-
+    grid.querySelectorAll('.arena-color-input').forEach(inp => {
+      inp.addEventListener('input', (e) => {
+        const idx = Number(e.target.dataset.slot);
+        state.slots[idx].color = e.target.value;
+        if (state.tanks[idx]) state.tanks[idx].color = e.target.value;
+      });
+    });
     updateTouchControlsVisibility();
   }
 
   function updateTouchControlsVisibility() {
     const chk = document.getElementById('chk-touch');
-    const hasHuman1 = state.slots.slice(0, state.tankCount).some(s => s.controller === 'human1');
+    const activeSlots = state.slots.slice(0, state.tankCount);
+    const hasHuman1 = activeSlots.some(s => s.controller === 'human1');
+    const hasHuman2 = activeSlots.some(s => s.controller === 'human2');
     const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
-    const shouldShow = chk.checked || (isTouchDevice && hasHuman1 && window.innerWidth < 900);
+    const shouldShow = chk.checked || ((isTouchDevice || window.innerWidth < 820) && (hasHuman1 || hasHuman2));
     document.getElementById('touch-controls').classList.toggle('hidden', !shouldShow);
+    const lbl = document.getElementById('touch-target-label');
+    if (lbl) lbl.textContent = hasHuman1 ? '手机操控 · 玩家 1' : (hasHuman2 ? '手机操控 · 玩家 2' : '手机操控 (请选玩家)');
   }
+
+  function startMatchFromLobby() {
+    sfx.unlock();
+    state.matchStarted = true;
+    state.paused = false;
+    document.getElementById('btn-pause').textContent = '⏸ 暂停';
+    currentView = 'arena';
+    initRound(true);
+    applyLayout();
+  }
+
+  /* ==================== LOBBY BUTTONS ==================== */
+  document.getElementById('btn-start-match').addEventListener('click', startMatchFromLobby);
+  document.getElementById('btn-back-lobby').addEventListener('click', () => { currentView = 'lobby'; applyLayout(); });
+  document.getElementById('btn-lobby-goto-map').addEventListener('click', () => { currentView = 'map'; applyLayout(); });
+  document.getElementById('btn-lobby-goto-studio').addEventListener('click', () => { currentView = 'studio'; applyLayout(); });
+
+  document.querySelectorAll('.mode-preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mode-preset-btn').forEach(b => {
+        b.classList.remove('border-2', 'border-sky-500');
+        b.classList.add('border', 'border-slate-800');
+      });
+      btn.classList.remove('border', 'border-slate-800');
+      btn.classList.add('border-2', 'border-sky-500');
+
+      const p = btn.dataset.preset;
+      if (p === 'pve') {
+        state.tankCount = 2;
+        state.slots[0].controller = 'human1';
+        state.slots[1].controller = 'builtin_apex';
+      } else if (p === 'aivsai') {
+        state.tankCount = 2;
+        state.slots[0].controller = customAIs[0].id;
+        state.slots[1].controller = 'builtin_apex';
+      } else if (p === 'pvp') {
+        state.tankCount = 2;
+        state.slots[0].controller = 'human1';
+        state.slots[1].controller = 'human2';
+      } else if (p === 'ffa4') {
+        state.tankCount = 4;
+        state.slots[0].controller = 'human1';
+        state.slots[1].controller = 'builtin_apex';
+        state.slots[2].controller = 'builtin_hunter';
+        state.slots[3].controller = 'builtin_tactician';
+      }
+      renderLobbySlotsUI();
+    });
+  });
+
+  document.querySelectorAll('.lobby-count-btn, .tank-count-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.tankCount = Number(btn.dataset.count);
+      syncCountButtons();
+      if (currentView === 'lobby') renderLobbySlotsUI();
+      else initRound(true);
+    });
+  });
+
+  document.getElementById('lobby-map-source').addEventListener('change', (e) => {
+    state.mapSource = e.target.value;
+    populateMapSelectors();
+  });
+  document.getElementById('sel-map-source').addEventListener('change', (e) => {
+    state.mapSource = e.target.value;
+    populateMapSelectors();
+    initRound(false);
+  });
+  document.getElementById('lobby-map-size').addEventListener('change', (e) => {
+    state.mapSizeKey = e.target.value;
+    document.getElementById('sel-map-size').value = e.target.value;
+  });
+  document.getElementById('sel-map-size').addEventListener('change', (e) => {
+    state.mapSizeKey = e.target.value;
+    document.getElementById('lobby-map-size').value = e.target.value;
+    initRound(false);
+  });
+  document.getElementById('lobby-powerups').addEventListener('change', (e) => {
+    state.enablePowerups = e.target.checked;
+    document.getElementById('chk-powerups').checked = e.target.checked;
+  });
+  document.getElementById('chk-powerups').addEventListener('change', (e) => {
+    state.enablePowerups = e.target.checked;
+    document.getElementById('lobby-powerups').checked = e.target.checked;
+    if (!state.enablePowerups) state.powerups = [];
+  });
+
+  /* ==================== MAP EDITOR BUTTONS ==================== */
+  function resizeEditorGrid() {
+    const c = Number(document.getElementById('map-cols-sel').value);
+    const r = Number(document.getElementById('map-rows-sel').value);
+    editorMaze = new Maze(c, r, 56);
+    editingMapId = null;
+    populateMapSelectors();
+    renderMapEditor();
+  }
+  document.getElementById('map-cols-sel').addEventListener('change', resizeEditorGrid);
+  document.getElementById('map-rows-sel').addEventListener('change', resizeEditorGrid);
+
+  document.getElementById('btn-map-random').addEventListener('click', () => {
+    editorMaze.generate(); renderMapEditor();
+  });
+  document.getElementById('btn-map-clear').addEventListener('click', () => {
+    const { cols, rows, grid } = editorMaze;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      grid[r][c] = { top: r === 0, bottom: r === rows - 1, left: c === 0, right: c === cols - 1 };
+    }
+    renderMapEditor();
+  });
+  document.getElementById('btn-map-fill').addEventListener('click', () => {
+    const { cols, rows, grid } = editorMaze;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      grid[r][c] = { top: true, bottom: true, left: true, right: true };
+    }
+    renderMapEditor();
+  });
+
+  document.getElementById('map-saved-select').addEventListener('change', (e) => {
+    const id = e.target.value;
+    if (!id) { editingMapId = null; return; }
+    const m = customMaps.find(x => x.id === id);
+    if (!m) return;
+    editingMapId = m.id;
+    document.getElementById('map-cols-sel').value = String(m.cols);
+    document.getElementById('map-rows-sel').value = String(m.rows);
+    editorMaze = new Maze(m.cols, m.rows, 56, m.grid);
+    renderMapEditor();
+  });
+
+  document.getElementById('btn-map-save').addEventListener('click', () => {
+    openModal('保存自定义地图', '给你的原创地图起个名字：', `我的地图 #${customMaps.length + 1}`, (name) => {
+      const saved = {
+        id: 'map_' + Date.now(),
+        name,
+        cols: editorMaze.cols,
+        rows: editorMaze.rows,
+        grid: editorMaze.grid.map(row => row.map(c => ({ top: c.top, right: c.right, bottom: c.bottom, left: c.left })))
+      };
+      customMaps.push(saved);
+      saveCustomMaps(customMaps);
+      editingMapId = saved.id;
+      state.mapSource = saved.id;
+      populateMapSelectors();
+      showToast(`已保存地图「${name}」`);
+    });
+  });
+
+  document.getElementById('btn-map-delete').addEventListener('click', () => {
+    if (!editingMapId) { showToast('请先从下拉框选择一张已保存的地图'); return; }
+    const idx = customMaps.findIndex(m => m.id === editingMapId);
+    if (idx === -1) return;
+    const removed = customMaps.splice(idx, 1)[0];
+    saveCustomMaps(customMaps);
+    if (state.mapSource === removed.id) state.mapSource = 'random';
+    editingMapId = null;
+    populateMapSelectors();
+    showToast(`已删除地图「${removed.name}」`);
+  });
+
+  document.getElementById('btn-map-play').addEventListener('click', () => {
+    const tempId = editingMapId || ('map_quick_' + Date.now());
+    const existing = customMaps.find(m => m.id === tempId);
+    const snap = editorMaze.grid.map(row => row.map(c => ({ top: c.top, right: c.right, bottom: c.bottom, left: c.left })));
+    if (existing) {
+      existing.cols = editorMaze.cols; existing.rows = editorMaze.rows; existing.grid = snap;
+    } else {
+      customMaps.push({ id: tempId, name: `自制战场 #${customMaps.length + 1}`, cols: editorMaze.cols, rows: editorMaze.rows, grid: snap });
+      editingMapId = tempId;
+    }
+    saveCustomMaps(customMaps);
+    state.mapSource = tempId;
+    populateMapSelectors();
+    startMatchFromLobby();
+    showToast('已载入你的自定义地图并开战！');
+  });
 
   /* ==================== STUDIO LOGIC ==================== */
   const studioSelect = document.getElementById('studio-ai-select');
@@ -2097,13 +2668,9 @@ return {
 
   function populateStudioSelect() {
     let html = `<optgroup label="⭐ 我的自定义 AI">`;
-    for (const ai of customAIs) {
-      html += `<option value="${ai.id}" ${ai.id === editingAIId ? 'selected' : ''}>${escapeHtml(ai.name)}</option>`;
-    }
+    for (const ai of customAIs) html += `<option value="${ai.id}" ${ai.id === editingAIId ? 'selected' : ''}>${escapeHtml(ai.name)}</option>`;
     html += `</optgroup><optgroup label="🤖 内置参考 AI (只读)">`;
-    for (const ai of BUILTIN_AIS) {
-      html += `<option value="${ai.id}" ${ai.id === editingAIId ? 'selected' : ''}>${escapeHtml(ai.name)}</option>`;
-    }
+    for (const ai of BUILTIN_AIS) html += `<option value="${ai.id}" ${ai.id === editingAIId ? 'selected' : ''}>${escapeHtml(ai.name)}</option>`;
     html += `</optgroup>`;
     studioSelect.innerHTML = html;
   }
@@ -2125,8 +2692,7 @@ return {
     });
     editorDirty = false;
     dirtyBadge.textContent = ai.builtin ? '只读模板' : '已同步';
-    const res = compileAI(ai);
-    updateCompileUI(res, ai.name);
+    updateCompileUI(compileAI(ai), ai.name);
   }
 
   function updateCompileUI(res, name) {
@@ -2150,16 +2716,11 @@ return {
     editorDirty = false;
     dirtyBadge.textContent = '已保存';
     updateCompileUI(res, ai.name);
-    if (res.ok) {
-      hideArenaError();
-      showToast(`已保存并编译「${ai.name}」`);
-    } else {
-      showToast('代码存在语法错误，请查看底部控制台');
-    }
+    if (res.ok) { hideArenaError(); showToast(`已保存并编译「${ai.name}」`); }
+    else showToast('代码存在语法错误，请查看底部控制台');
     return res.ok;
   }
 
-  // Modal helper
   let modalAction = null;
   function openModal(title, desc, defaultVal, onConfirm) {
     document.getElementById('modal-title').textContent = title;
@@ -2170,11 +2731,7 @@ return {
     document.getElementById('modal-backdrop').classList.remove('hidden');
     setTimeout(() => { inp.focus(); inp.select(); }, 30);
   }
-  function closeModal() {
-    document.getElementById('modal-backdrop').classList.add('hidden');
-    modalAction = null;
-  }
-
+  function closeModal() { document.getElementById('modal-backdrop').classList.add('hidden'); modalAction = null; }
   document.getElementById('modal-cancel').addEventListener('click', closeModal);
   document.getElementById('modal-confirm').addEventListener('click', () => {
     const val = document.getElementById('modal-input').value.trim();
@@ -2187,45 +2744,27 @@ return {
     if (e.key === 'Escape') closeModal();
   });
 
-  // Studio Buttons
   studioSelect.addEventListener('change', (e) => loadEditorAI(e.target.value));
-
-  codeEditor.addEventListener('input', () => {
-    editorDirty = true;
-    dirtyBadge.textContent = '● 未保存';
-  });
-
+  codeEditor.addEventListener('input', () => { editorDirty = true; dirtyBadge.textContent = '● 未保存'; });
   codeEditor.addEventListener('keydown', (e) => {
     if (e.key === 'Tab') {
       e.preventDefault();
       if (codeEditor.readOnly) return;
-      const start = codeEditor.selectionStart;
-      const end = codeEditor.selectionEnd;
-      codeEditor.value = codeEditor.value.substring(0, start) + '  ' + codeEditor.value.substring(end);
-      codeEditor.selectionStart = codeEditor.selectionEnd = start + 2;
-      editorDirty = true;
-      dirtyBadge.textContent = '● 未保存';
+      const s = codeEditor.selectionStart, en = codeEditor.selectionEnd;
+      codeEditor.value = codeEditor.value.substring(0, s) + '  ' + codeEditor.value.substring(en);
+      codeEditor.selectionStart = codeEditor.selectionEnd = s + 2;
+      editorDirty = true; dirtyBadge.textContent = '● 未保存';
     } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
-      e.preventDefault();
-      saveCurrentEditorAI();
+      e.preventDefault(); saveCurrentEditorAI();
     }
   });
 
   document.getElementById('btn-save-ai').addEventListener('click', saveCurrentEditorAI);
-
   document.getElementById('btn-new-ai').addEventListener('click', () => {
     openModal('新建自定义 AI', '输入新 AI 的名称：', `我的 AI #${customAIs.length + 1}`, (name) => {
-      const newAI = {
-        id: 'custom_' + Date.now(),
-        name,
-        builtin: false,
-        code: DEFAULT_CUSTOM_AI_CODE
-      };
-      customAIs.push(newAI);
-      saveCustomAIs(customAIs);
-      compileAI(newAI);
-      loadEditorAI(newAI.id);
-      renderTankSlotsUI();
+      const newAI = { id: 'custom_' + Date.now(), name, builtin: false, code: DEFAULT_CUSTOM_AI_CODE };
+      customAIs.push(newAI); saveCustomAIs(customAIs); compileAI(newAI);
+      loadEditorAI(newAI.id); renderTankSlotsUI(); renderLobbySlotsUI();
       showToast(`已创建「${name}」`);
     });
   });
@@ -2233,17 +2772,9 @@ return {
   function forkCurrentAI() {
     const src = findAIById(editingAIId);
     openModal('复制 AI 副本', `基于「${src.name}」创建可编辑副本：`, `${src.name.replace(/^[^\u4e00-\u9fa5a-zA-Z0-9]+/, '').slice(0, 14)} 改版`, (name) => {
-      const copy = {
-        id: 'custom_' + Date.now(),
-        name,
-        builtin: false,
-        code: src.code
-      };
-      customAIs.push(copy);
-      saveCustomAIs(customAIs);
-      compileAI(copy);
-      loadEditorAI(copy.id);
-      renderTankSlotsUI();
+      const copy = { id: 'custom_' + Date.now(), name, builtin: false, code: src.code };
+      customAIs.push(copy); saveCustomAIs(customAIs); compileAI(copy);
+      loadEditorAI(copy.id); renderTankSlotsUI(); renderLobbySlotsUI();
       showToast(`已复制为「${name}」`);
     });
   }
@@ -2254,10 +2785,7 @@ return {
     const ai = customAIs.find(a => a.id === editingAIId);
     if (!ai) return;
     openModal('重命名 AI', '输入新的名称：', ai.name, (name) => {
-      ai.name = name;
-      saveCustomAIs(customAIs);
-      populateStudioSelect();
-      renderTankSlotsUI();
+      ai.name = name; saveCustomAIs(customAIs); populateStudioSelect(); renderTankSlotsUI(); renderLobbySlotsUI();
       showToast(`已重命名为「${name}」`);
     });
   });
@@ -2268,67 +2796,61 @@ return {
     if (idx === -1) return;
     const removed = customAIs.splice(idx, 1)[0];
     saveCustomAIs(customAIs);
-    // Reassign any slot using the deleted AI
-    state.slots.forEach(s => {
-      if (s.controller === removed.id) s.controller = customAIs[0].id;
-    });
-    loadEditorAI(customAIs[0].id);
-    renderTankSlotsUI();
+    state.slots.forEach(s => { if (s.controller === removed.id) s.controller = customAIs[0].id; });
+    loadEditorAI(customAIs[0].id); renderTankSlotsUI(); renderLobbySlotsUI();
     showToast(`已删除「${removed.name}」`);
   });
 
   document.getElementById('btn-test-ai').addEventListener('click', () => {
     const ai = findAIById(editingAIId);
-    if (!ai.builtin) {
-      if (!saveCurrentEditorAI()) return;
-    }
-    // Put edited AI into Red (P1) and keep Blue (P2) as opponent (if P2 was same AI or human, let user watch AI vs AI or play)
+    if (!ai.builtin && !saveCurrentEditorAI()) return;
     state.slots[0].controller = editingAIId;
     if (state.slots[1].controller === 'human1' || state.slots[1].controller === 'human2') {
-      state.slots[1].controller = 'builtin_ricochet';
+      state.slots[1].controller = 'builtin_apex';
     }
-    if (!splitMode) {
-      currentView = 'arena';
-      applyLayout();
-    }
+    state.matchStarted = true;
     state.paused = false;
     document.getElementById('btn-pause').textContent = '⏸ 暂停';
+    if (!splitMode) { currentView = 'arena'; applyLayout(); }
     initRound(false);
-    showToast(`已派「${ai.name}」作为红方出战！`);
+    showToast(`已派「${ai.name}」作为 1 号坦克出战！`);
   });
 
-  // Quick Code Snippets
   const SNIPPETS = {
+    color: `\n// 动态设置 AI 自己的坦克涂装颜色\napi.setColor('#ec4899');\n`,
     path: `\n// 迷宫寻路到目标点\nconst path = api.findPath(target.x, target.y);\nconst wp = path[0] || target;\nconst moveDiff = api.angleDiff(api.angleTo(wp.x, wp.y));\n`,
     los: `\n// 直射瞄准开火\nif (api.hasLineOfSight(me.x, me.y, target.x, target.y)) {\n  const diff = api.angleDiff(api.angleTo(target.x, target.y));\n  return { forward: 0, turn: Math.max(-1, Math.min(1, diff * 4)), shoot: Math.abs(diff) < 0.1 };\n}\n`,
     ricochet: `\n// 计算直射或 1 次墙壁反弹射击\nconst shot = api.findRicochetShot(target.x, target.y);\nif (shot) {\n  const diff = api.angleDiff(shot.angle);\n  return { forward: 0, turn: Math.max(-1, Math.min(1, diff * 4.5)), shoot: Math.abs(diff) < 0.08 };\n}\n`,
-    dodge: `\n// 躲避靠近的子弹\nfor (const b of state.bullets) {\n  if (b.isMine && b.age < 0.35) continue;\n  const d = api.dist(me.x, me.y, b.x, b.y);\n  if (d < 110 && (me.x - b.x) * b.vx + (me.y - b.y) * b.vy > 0) {\n    const dodgeDiff = api.angleDiff(Math.atan2(b.vy, b.vx) + Math.PI / 2);\n    return { forward: 1, turn: Math.max(-1, Math.min(1, dodgeDiff * 4)), shoot: false };\n  }\n}\n`,
+    dodge: `\n// 模拟子弹反弹轨迹并躲避\nfor (const b of state.bullets) {\n  if (b.isMine && b.age < 0.35) continue;\n  const pts = api.predictBullet(b, 0.55);\n  if (pts.some(pt => api.dist(me.x, me.y, pt.x, pt.y) < 30)) {\n    const dodgeDiff = api.angleDiff(Math.atan2(b.vy, b.vx) + Math.PI / 2);\n    return { forward: 1, turn: Math.max(-1, Math.min(1, dodgeDiff * 4)), shoot: false };\n  }\n}\n`,
     powerup: `\n// 优先抢夺附近道具\nif (state.powerups.length > 0 && !me.powerup) {\n  const p = state.powerups[0];\n  if (api.dist(me.x, me.y, p.x, p.y) < 240) target = p;\n}\n`
   };
 
   document.querySelectorAll('.snippet-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      if (codeEditor.readOnly) {
-        showToast('内置 AI 为只读，请先点击「复制为副本」');
-        return;
-      }
+      if (codeEditor.readOnly) { showToast('内置 AI 为只读，请先点击「复制为副本」'); return; }
       const code = SNIPPETS[btn.dataset.snippet] || '';
       const pos = codeEditor.selectionStart || codeEditor.value.length;
       codeEditor.value = codeEditor.value.slice(0, pos) + code + codeEditor.value.slice(pos);
-      codeEditor.focus();
-      editorDirty = true;
-      dirtyBadge.textContent = '● 未保存';
+      codeEditor.focus(); editorDirty = true; dirtyBadge.textContent = '● 未保存';
     });
   });
 
-  /* ==================== NAV & ARENA CONTROLS ==================== */
-  document.getElementById('tab-arena').addEventListener('click', () => { currentView = 'arena'; applyLayout(); });
+  /* ==================== TOP NAV & ARENA CONTROLS ==================== */
+  document.getElementById('tab-lobby').addEventListener('click', () => { currentView = 'lobby'; applyLayout(); });
+  document.getElementById('tab-arena').addEventListener('click', () => {
+    if (!state.matchStarted) { startMatchFromLobby(); return; }
+    currentView = 'arena'; state.paused = false; document.getElementById('btn-pause').textContent = '⏸ 暂停'; updateMatchBadge(); applyLayout();
+  });
+  document.getElementById('tab-map').addEventListener('click', () => { currentView = 'map'; applyLayout(); });
   document.getElementById('tab-studio').addEventListener('click', () => { currentView = 'studio'; applyLayout(); });
   document.getElementById('tab-docs').addEventListener('click', () => { currentView = 'docs'; applyLayout(); });
 
   document.getElementById('btn-split-toggle').addEventListener('click', () => {
     splitMode = !splitMode;
-    if (currentView === 'docs') currentView = 'arena';
+    if (currentView !== 'arena' && currentView !== 'studio') {
+      if (!state.matchStarted) { startMatchFromLobby(); }
+      else currentView = 'arena';
+    }
     const btn = document.getElementById('btn-split-toggle');
     btn.classList.toggle('bg-sky-600', splitMode);
     btn.classList.toggle('text-white', splitMode);
@@ -2343,90 +2865,93 @@ return {
       : '🔊 <span class="hidden md:inline">音效</span>';
   });
 
-  document.querySelectorAll('.tank-count-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      state.tankCount = Number(btn.dataset.count);
-      document.querySelectorAll('.tank-count-btn').forEach(b => {
-        const active = Number(b.dataset.count) === state.tankCount;
-        b.classList.toggle('bg-sky-500', active);
-        b.classList.toggle('text-white', active);
-        b.classList.toggle('text-slate-400', !active);
-      });
-      initRound(true);
-    });
-  });
-
   document.getElementById('btn-pause').addEventListener('click', () => {
     state.paused = !state.paused;
     document.getElementById('btn-pause').textContent = state.paused ? '▶ 继续' : '⏸ 暂停';
     updateMatchBadge();
   });
-
   document.getElementById('btn-new-round').addEventListener('click', () => initRound(false));
-  document.getElementById('btn-reset-scores').addEventListener('click', () => {
-    initRound(true);
-    showToast('比分已重置');
-  });
-
-  document.getElementById('sel-speed').addEventListener('change', (e) => {
-    state.speedMultiplier = Number(e.target.value) || 1;
-  });
-
-  document.getElementById('sel-map-size').addEventListener('change', (e) => {
-    state.mapSizeKey = e.target.value;
-    initRound(false);
-  });
-
-  document.getElementById('chk-powerups').addEventListener('change', (e) => {
-    state.enablePowerups = e.target.checked;
-    if (!state.enablePowerups) state.powerups = [];
-  });
-
-  document.getElementById('chk-debug').addEventListener('change', (e) => {
-    state.showDebug = e.target.checked;
-  });
-
+  document.getElementById('btn-reset-scores').addEventListener('click', () => { initRound(true); showToast('比分已清零'); });
+  document.getElementById('sel-speed').addEventListener('change', (e) => { state.speedMultiplier = Number(e.target.value) || 1; });
+  document.getElementById('chk-debug').addEventListener('change', (e) => { state.showDebug = e.target.checked; });
   document.getElementById('chk-touch').addEventListener('change', updateTouchControlsVisibility);
 
-  // Keyboard Listeners (ignore when typing in editor/input)
+  // Keyboard & Touch
   window.addEventListener('keydown', (e) => {
     const tag = (e.target && e.target.tagName) || '';
     if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT') return;
     sfx.unlock();
-    if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
-      e.preventDefault();
-    }
+    if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
     keys.add(e.code);
   });
   window.addEventListener('keyup', (e) => keys.delete(e.code));
   window.addEventListener('blur', () => keys.clear());
 
-  // Touch Buttons
   document.querySelectorAll('.touch-btn').forEach(btn => {
     const k = btn.dataset.key;
     const onDown = (e) => {
-      e.preventDefault();
-      sfx.unlock();
-      touchKeys[k] = true;
-      btn.classList.add('active');
+      e.preventDefault(); sfx.unlock();
+      if (btn.setPointerCapture) { try { btn.setPointerCapture(e.pointerId); } catch (_) {} }
+      touchKeys[k] = true; btn.classList.add('active');
     };
-    const onUp = (e) => {
-      e.preventDefault();
-      touchKeys[k] = false;
-      btn.classList.remove('active');
-    };
+    const onUp = (e) => { e.preventDefault(); touchKeys[k] = false; btn.classList.remove('active'); };
     btn.addEventListener('pointerdown', onDown);
     btn.addEventListener('pointerup', onUp);
-    btn.addEventListener('pointerleave', onUp);
     btn.addEventListener('pointercancel', onUp);
   });
 
-  window.addEventListener('resize', resizeCanvas);
+  const joyZone = document.getElementById('joystick-zone');
+  const joyKnob = document.getElementById('joystick-knob');
+  const JOY_MAX_R = 42;
+  function updateJoystickFromEvent(e) {
+    const rect = joyZone.getBoundingClientRect();
+    let dx = e.clientX - (rect.left + rect.width / 2);
+    let dy = e.clientY - (rect.top + rect.height / 2);
+    const dist = Math.hypot(dx, dy);
+    if (dist > JOY_MAX_R) { dx = (dx / dist) * JOY_MAX_R; dy = (dy / dist) * JOY_MAX_R; }
+    joyState.dx = dx / JOY_MAX_R; joyState.dy = dy / JOY_MAX_R;
+    joyState.mag = Math.min(1, dist / JOY_MAX_R); joyState.angle = Math.atan2(dy, dx);
+    joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+  }
+  function resetJoystick() {
+    joyState.active = false; joyState.pointerId = null; joyState.dx = 0; joyState.dy = 0; joyState.mag = 0;
+    joyKnob.style.transform = 'translate(0px, 0px)';
+  }
+  joyZone.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); sfx.unlock();
+    joyState.active = true; joyState.pointerId = e.pointerId;
+    if (joyZone.setPointerCapture) { try { joyZone.setPointerCapture(e.pointerId); } catch (_) {} }
+    updateJoystickFromEvent(e);
+  });
+  joyZone.addEventListener('pointermove', (e) => {
+    if (!joyState.active || e.pointerId !== joyState.pointerId) return;
+    e.preventDefault(); updateJoystickFromEvent(e);
+  });
+  joyZone.addEventListener('pointerup', (e) => { if (e.pointerId === joyState.pointerId) resetJoystick(); });
+  joyZone.addEventListener('pointercancel', (e) => { if (e.pointerId === joyState.pointerId) resetJoystick(); });
 
-  // Boot
+  document.getElementById('btn-touch-mode').addEventListener('click', () => {
+    touchControlMode = touchControlMode === 'joystick' ? 'dpad' : 'joystick';
+    resetJoystick();
+    const isJoy = touchControlMode === 'joystick';
+    document.getElementById('joystick-zone').classList.toggle('hidden', !isJoy);
+    document.getElementById('dpad-zone').classList.toggle('hidden', isJoy);
+    document.getElementById('btn-touch-mode').textContent = isJoy ? '🕹️ 摇杆模式 (切换按键)' : '🎮 按键模式 (切换摇杆)';
+  });
+
+  window.addEventListener('resize', () => {
+    updateTouchControlsVisibility();
+    if (currentView === 'map') renderMapEditor();
+    else resizeCanvas();
+  });
+
+  // Boot into Lobby (does NOT auto-attack user!)
   window.onload = () => {
     loadEditorAI(customAIs[0].id);
+    populateMapSelectors();
+    renderLobbySlotsUI();
     initRound(true);
+    state.paused = true;
     applyLayout();
     if (rafId) cancelAnimationFrame(rafId);
     rafId = requestAnimationFrame(loop);
